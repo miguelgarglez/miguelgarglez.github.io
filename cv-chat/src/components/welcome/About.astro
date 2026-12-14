@@ -83,7 +83,10 @@ const personalNotes = [
             ease: "power3.out",
             scrollTrigger: {
                 trigger: "#about",
-                start: "top 70%",
+                start: () =>
+                    window.matchMedia("(max-width: 640px)").matches
+                        ? "top bottom"
+                        : "top 70%",
                 toggleActions: "play none none reverse",
             },
         });
