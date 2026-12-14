@@ -1,305 +1,101 @@
----
-const personalNotes = [
-    {
-        index: "01",
-        ascii: "[team]",
-        title: "Team rhythm",
-        body: "I grew up playing federated football, which shaped how I understand discipline, roles, feedback, and showing up for a group over time.",
-    },
-    {
-        index: "02",
-        ascii: "{learn}",
-        title: "Learning mode",
-        body: "I tend to follow curiosity into tools, interfaces, AI workflows, implementation details, and startup thinking until I can turn them into practical habits.",
-    },
-    {
-        index: "03",
-        ascii: "<voice>",
-        title: "Communication range",
-        body: "I work comfortably across technical and product contexts, with C1 English, public speaking experience, and a preference for clear explanations.",
-    },
-];
----
-
-<section id="about" class="about">
+<section id="about" class="about" aria-labelledby="about-title">
     <div class="about-shell section-shell">
-        <div class="about-heading section-rail">
-            <p class="section-kicker">/about</p>
-            <h2 class="section-title editorial-title">A Human Layer</h2>
-        </div>
+        <h2 id="about-title" class="editorial-title">About</h2>
 
-        <div class="about-content">
-            <div class="about-text">
-                <p class="intro">
-                    I care about building useful software with people, not just
-                    shipping isolated pieces of code.
-                </p>
-                <p class="description">
-                    My engineering taste comes from product delivery, earlier
-                    platform work on design systems, and a habit of making tools
-                    understandable for the teams around them.
-                </p>
-            </div>
-
-            <div class="personal-notes" aria-label="Personal notes">
-                {
-                    personalNotes.map((note) => (
-                        <article class="personal-note about-reveal">
-                            <div class="note-meta">
-                                <span>{note.index}</span>
-                                <code>{note.ascii}</code>
-                            </div>
-                            <h3>{note.title}</h3>
-                            <p>{note.body}</p>
-                        </article>
-                    ))
-                }
-            </div>
+        <div class="about-copy">
+            <p class="about-intro">
+                I like getting involved while we’re still figuring out what to
+                build. I ask questions early, then try out a few ways to make
+                it work.
+            </p>
+            <p class="about-personal">
+                Outside work, I’m into football and building small tools.
+            </p>
+            <a class="about-directory" href="https://miguelgarglez.com/">
+                More on my personal site
+            </a>
         </div>
     </div>
 </section>
 
-<script>
-    import {
-        getScrollMotionTools,
-        prefersReducedMotion,
-    } from "../../lib/motion";
-
-    document.addEventListener("DOMContentLoaded", async () => {
-        if (prefersReducedMotion()) {
-            return;
-        }
-
-        const { gsap } = await getScrollMotionTools();
-
-        gsap.set("#about .about-heading", { y: 34, opacity: 0 });
-        gsap.set("#about .about-text p", { y: 26, opacity: 0 });
-        gsap.set("#about .about-reveal", { y: 34, opacity: 0 });
-
-        gsap.to("#about .about-heading", {
-            y: 0,
-            opacity: 1,
-            duration: 0.72,
-            ease: "power3.out",
-            scrollTrigger: {
-                trigger: "#about",
-                start: () =>
-                    window.matchMedia("(max-width: 640px)").matches
-                        ? "top bottom"
-                        : "top 70%",
-                toggleActions: "play none none reverse",
-            },
-        });
-
-        gsap.to("#about .about-text p", {
-            y: 0,
-            opacity: 1,
-            duration: 0.62,
-            stagger: 0.12,
-            ease: "power3.out",
-            scrollTrigger: {
-                trigger: "#about .about-text",
-                start: "top 80%",
-                toggleActions: "play none none reverse",
-            },
-        });
-
-        gsap.to("#about .about-reveal", {
-            y: 0,
-            opacity: 1,
-            duration: 0.64,
-            stagger: 0.12,
-            ease: "power3.out",
-            force3D: true,
-            scrollTrigger: {
-                trigger: "#about .personal-notes",
-                start: "top 80%",
-                toggleActions: "play none none reverse",
-            },
-        });
-    });
-</script>
-
 <style>
     .about {
-        position: relative;
-        padding: clamp(4.5rem, 9vw, 7rem) 1.25rem;
+        padding: clamp(4rem, 8vw, 7rem) 1.25rem;
+        border-bottom: 1px solid var(--border);
         background: var(--bg);
         color: var(--text);
-        overflow: clip;
     }
 
-    .about::before {
-        content: "";
-        position: absolute;
-        inset: auto 0 0;
-        height: 1px;
-        background: linear-gradient(
-            90deg,
-            transparent,
-            color-mix(in srgb, var(--border) 70%, transparent),
-            transparent
-        );
+    .about .editorial-title {
+        margin: 0;
     }
 
-    .about-shell {
-        --section-rail-min: 220px;
-    }
-
-    .note-meta {
-        font-family: var(--font-mono);
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-    }
-
-    .about-content {
+    .about-copy {
         display: grid;
-        gap: clamp(2rem, 4vw, 3.25rem);
+        gap: 1.25rem;
         min-width: 0;
     }
 
-    .about-text {
-        max-width: 52rem;
-    }
-
-    .intro {
+    .about-copy p {
         margin: 0;
-        color: var(--text);
+    }
+
+    .about-intro {
+        max-width: 44ch;
         font-family: var(--font-display);
-        font-size: clamp(1.7rem, 3vw, 3.1rem);
-        line-height: 1.04;
-        letter-spacing: -0.045em;
+        font-size: clamp(1.35rem, 2.45vw, 2.2rem);
+        letter-spacing: -0.035em;
+        line-height: 1.22;
     }
 
-    .description {
-        max-width: 42rem;
-        margin: 1.35rem 0 0;
-        color: var(--text-muted);
-        font-size: clamp(1rem, 1.35vw, 1.15rem);
-        line-height: 1.75;
-    }
-
-    .personal-notes {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 0;
-    }
-
-    .personal-note {
-        min-height: 16rem;
-        padding: clamp(1.25rem, 2.4vw, 1.85rem);
-        border: 1px solid var(--border);
-        border-left-width: 0;
-        background: linear-gradient(
-            180deg,
-            color-mix(in srgb, var(--bg-light) 92%, transparent),
-            color-mix(in srgb, var(--bg) 96%, transparent)
-        );
-        will-change: transform, opacity;
-    }
-
-    .personal-note:first-child {
-        border-left-width: 1px;
-    }
-
-    .note-meta {
-        display: flex;
+    .about-directory {
+        display: inline-flex;
+        width: fit-content;
+        min-height: 44px;
         align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        color: color-mix(in srgb, var(--primary) 78%, var(--text-muted));
-        font-size: 0.72rem;
-    }
-
-    .note-meta code {
-        color: var(--text-subtle, var(--text-muted));
-        font-family: var(--font-mono);
-        font-size: 0.72rem;
-        text-transform: none;
-    }
-
-    .personal-note h3 {
-        margin: clamp(2.4rem, 5vw, 4.25rem) 0 0.9rem;
         color: var(--text);
-        font-family: var(--font-display);
-        font-size: clamp(1.35rem, 2vw, 1.8rem);
-        line-height: 1.05;
-        letter-spacing: -0.045em;
+        font-size: 0.925rem;
+        text-decoration-line: underline;
+        text-decoration-color: var(--primary);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.18em;
+        transition: color 160ms ease;
     }
 
-    .personal-note p {
-        margin: 0;
+    .about-directory:focus-visible {
+        outline: 2px solid var(--focus-ring);
+        outline-offset: 3px;
+    }
+
+    .about-personal {
+        max-width: 56ch;
         color: var(--text-muted);
-        font-size: 0.98rem;
-        line-height: 1.65;
+        font-size: clamp(1rem, 1.35vw, 1.1rem);
+        line-height: 1.6;
     }
 
-    .personal-note:hover {
-        background: linear-gradient(
-            180deg,
-            color-mix(in srgb, var(--primary) 8%, var(--bg-light)),
-            color-mix(in srgb, var(--bg) 96%, transparent)
-        );
+    @media (hover: hover) and (pointer: fine) {
+        .about-directory:hover {
+            color: var(--primary);
+        }
     }
 
-    @media (max-width: 1023px) {
+    @media (max-width: 980px) {
         .about-shell {
             grid-template-columns: 1fr;
-        }
-
-        .about-heading {
-            max-width: 36rem;
-            padding-right: 0;
-            border-right: 0;
+            gap: 1.5rem;
         }
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 720px) {
         .about {
             padding: 3.5rem 1rem;
         }
+    }
 
-        .personal-notes {
-            grid-template-columns: 1fr;
-        }
-
-        .personal-note {
-            display: grid;
-            grid-template-columns: auto minmax(0, 1fr);
-            gap: 0.5rem 1rem;
-            align-items: start;
-            padding: 1rem 0;
-            border-top-width: 0;
-            border-right-width: 0;
-            border-left-width: 0;
-            border-bottom-width: 1px;
-            min-height: auto;
-            background: transparent;
-        }
-
-        .personal-note:first-child {
-            border-top-width: 1px;
-            border-left-width: 0;
-        }
-
-        .note-meta {
-            grid-column: 1;
-            display: grid;
-            gap: 0.3rem;
-            justify-content: start;
-        }
-
-        .personal-note h3 {
-            grid-column: 2;
-            margin: 0 0 0.45rem;
-            font-size: 1.2rem;
-            letter-spacing: -0.035em;
-        }
-
-        .personal-note p {
-            grid-column: 2;
-            font-size: 0.95rem;
-            line-height: 1.58;
+    @media (prefers-reduced-motion: reduce) {
+        .about-directory {
+            transition: none;
         }
     }
 </style>
