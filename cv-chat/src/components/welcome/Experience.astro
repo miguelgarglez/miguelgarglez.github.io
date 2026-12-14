@@ -13,7 +13,7 @@ import { roles } from "../../data/experience";
                     <article class:list={["role-card", { current: roleIndex === 0 }]}>
                         <header class="role-header">
                             <div>
-                                <h3>{role.company}</h3>
+                                <h3>{role.displayCompany ?? role.company}</h3>
                                 <p class="role-title">
                                     {role.title}
                                     {role.division && <span>{role.division}</span>}
@@ -23,7 +23,8 @@ import { roles } from "../../data/experience";
                         </header>
 
                         <div class="role-summary">
-                            {role.summary.map((paragraph) => <p>{paragraph}</p>)}
+                            <p>{role.summary}</p>
+                            {role.previousWork && <p>{role.previousWork}</p>}
                         </div>
 
                         <details class="role-details">
