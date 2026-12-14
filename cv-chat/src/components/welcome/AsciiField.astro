@@ -25,8 +25,6 @@
 </div>
 
 <script>
-    import { prefersReducedMotion } from "../../lib/motion";
-
     const glyphs = [" ", ".", ":", "-", "=", "+", "*", "#"];
     const compactGlyphs = [" ", ".", ":", "-", "=", "+"];
 
@@ -113,142 +111,76 @@
         return clamp(energy * (0.7 + atmosphere * 0.3), 0, 1);
     };
 
-    const buildBootFrame = (cols, rows, now) => {
-        const label = "loading";
-        const cycle = (now % 1420) / 1420;
-        const typedLength =
-            cycle < 0.42
-                ? Math.ceil((cycle / 0.42) * label.length)
-                : cycle < 0.64
-                  ? label.length
-                  : cycle < 0.9
-                    ? Math.max(
-                          0,
-                          label.length -
-                              Math.ceil(((cycle - 0.64) / 0.26) * label.length),
-                      )
-                    : 0;
-        const cursor = Math.floor(now / 180) % 2 === 0 ? "_" : " ";
-        const text =
-            typedLength > 0 ? `${label.slice(0, typedLength)}${cursor}` : cursor;
-        const rowIndex = Math.floor(rows * 0.48);
-        const colIndex = Math.max(0, Math.floor((cols - text.length) / 2));
+    const center = { x: 0.5, y: 0.48 };
+    const rippleDuration = 850;
+    const echoDelay = 125;
 
-        let output = "";
-
-        for (let row = 0; row < rows; row += 1) {
-            if (row === rowIndex) {
-                output +=
-                    " ".repeat(colIndex) +
-                    text +
-                    " ".repeat(Math.max(0, cols - colIndex - text.length));
-            } else {
-                output += " ".repeat(cols);
-            }
-
-            output += row < rows - 1 ? "\n" : "";
-        }
-
-        return output;
+    type Grid = {
+        cols: number;
+        rows: number;
+        chars: string[];
+        samples: Float32Array;
     };
 
-    const buildField = (
-        x,
-        y,
-        compact = false,
-        largeDesktop = false,
-        smallMobile = false,
-        ripples = [],
-        now = 0,
-        introRevealProgress = 1,
-    ) => {
-        const cols = smallMobile ? 64 : compact ? 72 : largeDesktop ? 120 : 96;
-        const rows = smallMobile ? 56 : compact ? 72 : largeDesktop ? 104 : 84;
-        const chars = compact ? compactGlyphs : glyphs;
+    type Ripple = {
+        distances: Float32Array;
+        startedAt: number;
+    };
 
-        if (introRevealProgress < 0) {
-            return buildBootFrame(cols, rows, now);
+    const createGrid = (cols: number, rows: number, chars: string[]): Grid => ({
+        cols,
+        rows,
+        chars,
+        samples: new Float32Array(cols * rows),
+    });
+
+    const sampleGrid = ({ cols, rows, samples }: Grid, x: number, y: number) => {
+        for (let row = 0; row < rows; row += 1) {
+            for (let col = 0; col < cols; col += 1) {
+                samples[row * cols + col] = sampleAtmosphere(
+                    col / (cols - 1),
+                    row / (rows - 1),
+                    x,
+                    y,
+                );
+            }
+        }
+    };
+
+    const drawGrid = ({ cols, rows, chars, samples }: Grid, ripple?: Ripple, now = 0) => {
+        const lastGlyph = chars.length - 1;
+        const waves = [];
+
+        if (ripple) {
+            for (let echo = 0; echo < 3; echo += 1) {
+                const progress =
+                    (now - ripple.startedAt - echo * echoDelay) / rippleDuration;
+                if (progress < 0 || progress >= 1) continue;
+
+                waves.push({
+                    radius: progress * (0.48 + echo * 0.08),
+                    strength: (1 - progress) * (1 - echo * 0.22) * 0.58,
+                });
+            }
         }
 
         let output = "";
 
         for (let row = 0; row < rows; row += 1) {
-            const ny = rows === 1 ? 0.5 : row / (rows - 1);
-            let line = "";
+            if (row > 0) output += "\n";
 
             for (let col = 0; col < cols; col += 1) {
-                const nx = cols === 1 ? 0.5 : col / (cols - 1);
-                const revealDistance = Math.hypot(
-                    (nx - 0.5) * 1.04,
-                    (ny - 0.48) * 0.9,
-                );
-                let energy = sampleAtmosphere(nx, ny, x, y);
-                let rippleEnergy = 0;
+                const cell = row * cols + col;
+                const distance = ripple?.distances[cell] ?? 0;
+                let energy = samples[cell];
 
-                for (const ripple of ripples) {
-                    for (let echo = 0; echo < 3; echo += 1) {
-                        const age = now - ripple.startedAt - echo * 135;
-                        if (age < 0 || age > 1050) continue;
-
-                        const progress = age / 1050;
-                        const rippleDistance = Math.hypot(
-                            (nx - ripple.x) * 1.12,
-                            (ny - ripple.y) * 0.92,
-                        );
-                        const ring = Math.abs(
-                            rippleDistance - progress * (0.48 + echo * 0.08),
-                        );
-                        const echoStrength = 1 - echo * 0.22;
-                        const envelope =
-                            (1 - progress) *
-                            echoStrength *
-                            clamp(1 - ring * 24, 0, 1);
-
-                        rippleEnergy += envelope * 0.58;
-                    }
+                for (const wave of waves) {
+                    const ring = Math.abs(distance - wave.radius);
+                    energy += wave.strength * clamp(1 - ring * 24, 0, 1);
                 }
 
-                energy = clamp(energy + rippleEnergy, 0, 1);
-                const index = Math.min(
-                    chars.length - 1,
-                    Math.max(0, Math.floor(energy * (chars.length - 1))),
-                );
-
-                if (introRevealProgress < 1) {
-                    const easedReveal =
-                        1 - Math.pow(1 - introRevealProgress, 2.2);
-                    const noiseEdge =
-                        (fbm(nx * 8.2 + now * 0.00035, ny * 7.4, 2) - 0.5) *
-                        0.09;
-                    const threshold = easedReveal * 0.92 - 0.06 + noiseEdge;
-                    const edge = Math.abs(revealDistance - threshold);
-                    const feather = clamp(1 - edge / 0.085, 0, 1);
-                    const hasArrived = revealDistance < threshold;
-
-                    if (!hasArrived && feather <= 0) {
-                        line += " ";
-                        continue;
-                    }
-
-                    if (!hasArrived && feather > 0) {
-                        const edgeIndex = Math.min(
-                            chars.length - 1,
-                            Math.max(
-                                index,
-                                Math.floor(
-                                    (chars.length - 2) * Math.pow(feather, 0.62),
-                                ),
-                            ),
-                        );
-                        line += chars[edgeIndex];
-                        continue;
-                    }
-                }
-
-                line += chars[index];
+                output += chars[Math.floor(clamp(energy, 0, 1) * lastGlyph)];
             }
-
-            output += line + (row < rows - 1 ? "\n" : "");
         }
 
         return output;
@@ -257,389 +189,163 @@
     document.addEventListener("DOMContentLoaded", () => {
         const field = document.querySelector("[data-ascii-field]");
         const art = document.querySelector("[data-ascii-art]");
+        if (!(field instanceof HTMLElement) || !(art instanceof HTMLElement)) return;
 
-        if (!(field instanceof HTMLElement) || !(art instanceof HTMLElement)) {
-            return;
-        }
+        const compact = window.matchMedia("(max-width: 640px)");
+        const smallMobile = window.matchMedia("(max-width: 350px) and (max-height: 775px)");
+        const largeDesktop = window.matchMedia("(min-width: 1440px)");
+        const canFollowPointer = window.matchMedia("(any-hover: hover) and (any-pointer: fine)");
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const frameInterval = 1000 / 30;
+        let grid = createGrid(96, 84, glyphs);
+        let pointerGrid = grid;
+        let restingText = "";
+        let ripple: Ripple | null = null;
+        let pointer: PointerEvent | null = null;
+        let frame = 0;
+        let resizeFrame = 0;
+        let lastRender = -Infinity;
 
-        const compactQuery = window.matchMedia("(max-width: 640px)");
-        const smallMobileQuery = window.matchMedia(
-            "(max-width: 350px) and (max-height: 775px)",
-        );
-        const largeDesktopQuery = window.matchMedia("(min-width: 1440px)");
-        const shouldReduce = prefersReducedMotion();
-        const canFollowPointer =
-            !shouldReduce &&
-            window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-        const canRipple = !shouldReduce;
-
-        const centerX = 0.5;
-        const centerY = 0.48;
-        const interactionFrameInterval = 1000 / 30;
-        const idleFrameInterval = 1000 / 20;
-        let artRect = null;
-        let ripples = [];
-        let introRevealProgress = shouldReduce ? 1 : -1;
-
-        const isIntroActive = () => introRevealProgress < 1;
-
-        const syncIntroState = () => {
-            field.toggleAttribute("data-intro", isIntroActive());
+        const setHighlight = (x: number, y: number, opacity: number) => {
+            field.style.setProperty("--field-x", `${x * 100}%`);
+            field.style.setProperty("--field-y", `${y * 100}%`);
+            field.style.setProperty("--glow-opacity", String(opacity));
         };
 
-        const render = (x, y, now = window.performance.now()) => {
-            const normalizedX = clamp(x, 0, 1);
-            const normalizedY = clamp(y, 0, 1);
-            const isCompact = compactQuery.matches;
-            const isSmallMobile = smallMobileQuery.matches;
-            const isLargeDesktop = largeDesktopQuery.matches;
-
-            art.textContent = buildField(
-                normalizedX,
-                normalizedY,
-                isCompact,
-                isLargeDesktop,
-                isSmallMobile,
-                ripples,
-                now,
-                introRevealProgress,
-            );
-            field.style.setProperty(
-                "--field-x",
-                `${(normalizedX * 100).toFixed(2)}%`,
-            );
-            field.style.setProperty(
-                "--field-y",
-                `${(normalizedY * 100).toFixed(2)}%`,
-            );
-            syncIntroState();
+        const paint = (text: string) => {
+            if (art.textContent !== text) art.textContent = text;
         };
 
-        // Keep the glow locked to the rendered ASCII bounds so it reads as a
-        // material highlight over the characters, not as a floating blob.
-        const syncGlowBounds = () => {
-            artRect = art.getBoundingClientRect();
-
-            field.style.setProperty("--glow-width", `${artRect.width}px`);
-            field.style.setProperty("--glow-height", `${artRect.height}px`);
+        const restore = () => {
+            if (frame) window.cancelAnimationFrame(frame);
+            frame = 0;
+            pointer = null;
+            ripple = null;
+            lastRender = -Infinity;
+            field.removeAttribute("data-active");
+            field.style.setProperty("--glow-opacity", "0");
+            paint(restingText);
         };
 
-        const syncResponsiveState = () => {
-            render(centerX, centerY);
-            syncGlowBounds();
+        const resize = () => {
+            const cols = smallMobile.matches ? 64 : compact.matches ? 72 : largeDesktop.matches ? 120 : 96;
+            const rows = smallMobile.matches ? 56 : compact.matches ? 72 : largeDesktop.matches ? 104 : 84;
+
+            if (!restingText || cols !== grid.cols || rows !== grid.rows) {
+                const chars = compact.matches ? compactGlyphs : glyphs;
+                grid = createGrid(cols, rows, chars);
+                pointerGrid = createGrid(cols, rows, chars);
+                sampleGrid(grid, center.x, center.y);
+                restingText = drawGrid(grid);
+            }
+
+            restore();
+            const { width, height } = art.getBoundingClientRect();
+            field.style.setProperty("--glow-width", `${width}px`);
+            field.style.setProperty("--glow-height", `${height}px`);
         };
 
-        let responsiveFrame = 0;
+        const scheduleResize = () => {
+            if (resizeFrame) return;
 
-        const scheduleResponsiveState = () => {
-            if (responsiveFrame) return;
-
-            responsiveFrame = window.requestAnimationFrame(() => {
-                responsiveFrame = 0;
-                syncResponsiveState();
+            resizeFrame = window.requestAnimationFrame(() => {
+                resizeFrame = 0;
+                resize();
             });
         };
 
-        syncIntroState();
-        syncResponsiveState();
-
-        window.addEventListener("resize", scheduleResponsiveState, {
-            passive: true,
-        });
-        window.addEventListener("orientationchange", scheduleResponsiveState, {
-            passive: true,
-        });
-
-        if (shouldReduce) {
-            return;
-        }
-
-        let renderFrame = 0;
-        let idleFrame = 0;
-        let introFrame = 0;
-        let rippleFrame = 0;
-        let resumeIdleTimer = 0;
-        let glowFrame = 0;
-        let nextX = centerX;
-        let nextY = centerY;
-        let phase = 0;
-        let lastIdleRender = 0;
-        let lastRippleRender = 0;
-        let lastIntroRender = 0;
-        let isHovering = false;
-        let isVisible = true;
-
-        const setGlow = (value) => {
-            if (isIntroActive()) {
-                field.style.setProperty("--glow-opacity", "0");
-                return;
-            }
-
-            field.style.setProperty("--glow-opacity", `${value}`);
-        };
-
-        const startIntroReveal = () => {
-            const startedAt = window.performance.now();
-            const delay = 1560;
-            const duration = 1680;
-
-            const tick = (now) => {
-                if (!isVisible) {
-                    introFrame = 0;
-                    return;
-                }
-
-                if (now - lastIntroRender < interactionFrameInterval) {
-                    introFrame = window.requestAnimationFrame(tick);
-                    return;
-                }
-
-                lastIntroRender = now;
-                const revealElapsed = now - startedAt - delay;
-                introRevealProgress =
-                    revealElapsed < 0
-                        ? -1
-                        : clamp(revealElapsed / duration, 0, 1);
-                render(centerX, centerY, now);
-
-                if (introRevealProgress < 1) {
-                    introFrame = window.requestAnimationFrame(tick);
-                    return;
-                }
-
-                introFrame = 0;
-                syncIntroState();
-                startIdle();
+        const localPoint = ({ clientX, clientY }: PointerEvent) => {
+            const { left, top, width, height } = art.getBoundingClientRect();
+            return {
+                x: clamp((clientX - left) / width, 0, 1),
+                y: clamp((clientY - top) / height, 0, 1),
             };
-
-            if (!introFrame) {
-                stopIdle();
-                introFrame = window.requestAnimationFrame(tick);
-            }
         };
 
-        const tickIdle = (now) => {
-            if (!isVisible) {
-                idleFrame = 0;
+        const tick = (now: number) => {
+            frame = 0;
+            if (now - lastRender < frameInterval) {
+                frame = window.requestAnimationFrame(tick);
+                return;
+            }
+            lastRender = now;
+
+            if (pointer) {
+                const { x, y } = localPoint(pointer);
+                pointer = null;
+                sampleGrid(pointerGrid, x, y);
+                setHighlight(x, y, 0.7);
+                paint(drawGrid(pointerGrid));
                 return;
             }
 
-            if (now - lastIdleRender < idleFrameInterval) {
-                idleFrame = window.requestAnimationFrame(tickIdle);
+            if (!ripple) return;
+
+            const elapsed = now - ripple.startedAt;
+            if (elapsed >= rippleDuration + 2 * echoDelay) {
+                restore();
                 return;
             }
 
-            lastIdleRender = now;
-            phase += 0.03;
-
-            const x = centerX + Math.sin(phase * 1.1) * 0.045;
-            const y = centerY + Math.cos(phase * 0.9) * 0.03;
-
-            render(x, y, now);
-
-            if (!isHovering) {
-                idleFrame = window.requestAnimationFrame(tickIdle);
-            } else {
-                idleFrame = 0;
-            }
+            const opacity = 0.65 * clamp(1 - elapsed / 360, 0, 1);
+            field.style.setProperty("--glow-opacity", String(opacity));
+            paint(drawGrid(grid, ripple, now));
+            frame = window.requestAnimationFrame(tick);
         };
 
-        const startIdle = () => {
-            if (idleFrame || isHovering || !isVisible || isIntroActive()) return;
-            idleFrame = window.requestAnimationFrame(tickIdle);
+        const queueFrame = () => {
+            if (!frame) frame = window.requestAnimationFrame(tick);
         };
 
-        const stopIdle = () => {
-            if (idleFrame) {
-                window.cancelAnimationFrame(idleFrame);
-                idleFrame = 0;
-            }
-        };
+        resize();
+        window.addEventListener("resize", scheduleResize, { passive: true });
+        reducedMotion.addEventListener("change", restore);
 
-        const stopIntroReveal = () => {
-            if (introFrame) {
-                window.cancelAnimationFrame(introFrame);
-                introFrame = 0;
-            }
-        };
+        art.addEventListener("pointermove", (event) => {
+            if (reducedMotion.matches || event.pointerType !== "mouse" || !canFollowPointer.matches) return;
+            ripple = null;
+            field.setAttribute("data-active", "");
+            pointer = event;
+            queueFrame();
+        });
 
-        const scheduleIdleResume = () => {
-            if (resumeIdleTimer) {
-                window.clearTimeout(resumeIdleTimer);
-            }
+        art.addEventListener("pointerleave", (event) => {
+            if (event.pointerType === "mouse") restore();
+        });
+        art.addEventListener("pointercancel", restore);
 
-            resumeIdleTimer = window.setTimeout(() => {
-                resumeIdleTimer = 0;
-                startIdle();
-            }, 1200);
-        };
+        art.addEventListener("pointerup", (event) => {
+            if (reducedMotion.matches || event.pointerType === "mouse" || !event.isPrimary) return;
 
-        const stopRipples = () => {
-            if (rippleFrame) {
-                window.cancelAnimationFrame(rippleFrame);
-                rippleFrame = 0;
-            }
-        };
+            field.setAttribute("data-active", "");
+            const { x, y } = localPoint(event);
+            const { cols, rows } = grid;
+            const distances = new Float32Array(cols * rows);
 
-        const pruneRipples = (now) => {
-            ripples = ripples.filter((ripple) => now - ripple.startedAt <= 1100);
-        };
-
-        const tickRipples = (now) => {
-            if (!isVisible) {
-                rippleFrame = 0;
-                return;
-            }
-
-            if (now - lastRippleRender < interactionFrameInterval) {
-                rippleFrame = window.requestAnimationFrame(tickRipples);
-                return;
-            }
-
-            lastRippleRender = now;
-            pruneRipples(now);
-            render(centerX, centerY, now);
-
-            if (ripples.length > 0) {
-                rippleFrame = window.requestAnimationFrame(tickRipples);
-            } else {
-                rippleFrame = 0;
-                if (!isHovering) startIdle();
-            }
-        };
-
-        const startRipples = () => {
-            if (rippleFrame || !isVisible || isIntroActive()) return;
-            stopIdle();
-            rippleFrame = window.requestAnimationFrame(tickRipples);
-        };
-
-        const updateFromEvent = (event) => {
-            if (event.pointerType !== "mouse" || isIntroActive()) return;
-
-            isHovering = true;
-            stopIdle();
-            if (resumeIdleTimer) {
-                window.clearTimeout(resumeIdleTimer);
-                resumeIdleTimer = 0;
-            }
-            if (glowFrame) {
-                window.cancelAnimationFrame(glowFrame);
-                glowFrame = 0;
-            }
-            setGlow(1);
-            artRect ??= art.getBoundingClientRect();
-            nextX = clamp(
-                (event.clientX - artRect.left) / artRect.width,
-                0,
-                1,
-            );
-            nextY = clamp(
-                (event.clientY - artRect.top) / artRect.height,
-                0,
-                1,
-            );
-            render(nextX, nextY);
-        };
-
-        const fadeGlowOut = () => {
-            if (glowFrame || isIntroActive()) return;
-
-            const start = window.performance.now();
-            const duration = 240;
-
-            const tick = (now) => {
-                const progress = clamp((now - start) / duration, 0, 1);
-                setGlow(1 - progress);
-
-                if (progress < 1 && !isHovering) {
-                    glowFrame = window.requestAnimationFrame(tick);
-                } else {
-                    glowFrame = 0;
+            for (let row = 0; row < rows; row += 1) {
+                for (let col = 0; col < cols; col += 1) {
+                    distances[row * cols + col] = Math.hypot(
+                        (col / (cols - 1) - x) * 1.12,
+                        (row / (rows - 1) - y) * 0.92,
+                    );
                 }
-            };
-
-            glowFrame = window.requestAnimationFrame(tick);
-        };
-
-        const rippleFromEvent = (event) => {
-            if (!canRipple || event.pointerType === "mouse" || isIntroActive()) {
-                return;
             }
 
-            isHovering = false;
-            if (renderFrame) {
-                window.cancelAnimationFrame(renderFrame);
-                renderFrame = 0;
-            }
-            if (resumeIdleTimer) {
-                window.clearTimeout(resumeIdleTimer);
-                resumeIdleTimer = 0;
-            }
-            syncGlowBounds();
-
-            const x = clamp((event.clientX - artRect.left) / artRect.width, 0, 1);
-            const y = clamp((event.clientY - artRect.top) / artRect.height, 0, 1);
-
-            nextX = x;
-            nextY = y;
-            ripples = [{ x, y, startedAt: window.performance.now() }];
-
-            setGlow(0.65);
-            fadeGlowOut();
-            startRipples();
-        };
-
-        if (canFollowPointer) {
-            art.addEventListener("pointermove", updateFromEvent);
-            art.addEventListener("pointerenter", (event) => {
-                if (isIntroActive()) return;
-                syncGlowBounds();
-                updateFromEvent(event);
-            });
-            art.addEventListener("pointerleave", () => {
-                isHovering = false;
-                nextX = centerX;
-                nextY = centerY;
-                fadeGlowOut();
-                scheduleIdleResume();
-            });
-
-            art.addEventListener("pointercancel", () => {
-                isHovering = false;
-                fadeGlowOut();
-                scheduleIdleResume();
-            });
-        }
-
-        art.addEventListener("pointerdown", rippleFromEvent);
+            pointer = null;
+            ripple = { distances, startedAt: window.performance.now() };
+            setHighlight(x, y, 0.65);
+            lastRender = -Infinity;
+            queueFrame();
+        });
 
         if ("IntersectionObserver" in window) {
-            const observer = new IntersectionObserver(
-                ([entry]) => {
-                    isVisible = entry.isIntersecting;
-
-                    if (isVisible) {
-                        syncResponsiveState();
-                        if (introRevealProgress < 1) {
-                            startIntroReveal();
-                        } else {
-                            startIdle();
-                        }
-                    } else {
-                        stopIntroReveal();
-                        stopIdle();
-                        stopRipples();
-                    }
-                },
-                { threshold: 0.05 },
-            );
+            const observer = new IntersectionObserver(([entry]) => {
+                field.toggleAttribute("data-offscreen", !entry.isIntersecting);
+                if (!entry.isIntersecting) restore();
+            });
 
             observer.observe(field);
         }
-
-        setGlow(0);
-        startIntroReveal();
     });
 </script>
 
@@ -712,10 +418,6 @@
         pointer-events: none;
     }
 
-    .ascii-field[data-intro] .ascii-field-glow {
-        opacity: 0 !important;
-    }
-
     .ascii-field-art {
         position: relative;
         margin: 0;
@@ -730,11 +432,12 @@
         user-select: none;
         touch-action: manipulation;
         display: inline-block;
-        animation: field-breathe 8s var(--ease-out-quart) infinite alternate;
+        animation: field-appear 420ms var(--ease-out-quart) both,
+            field-breathe 8s ease-in-out infinite alternate;
     }
 
-    .ascii-field[data-intro] .ascii-field-art {
-        pointer-events: none;
+    .ascii-field:is([data-active], [data-offscreen]) .ascii-field-art {
+        animation-play-state: running, paused;
     }
 
     @media (min-width: 1440px) {
@@ -751,10 +454,6 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .ascii-field-glow {
-            opacity: 0.45;
-        }
-
         .ascii-field-art {
             animation: none;
         }
@@ -772,6 +471,11 @@
 
         .ascii-field-surface {
             min-height: 0;
+            transform: none;
+        }
+
+        .ascii-field-art {
+            font-size: min(0.4rem, 0.66svh);
         }
     }
 
@@ -781,7 +485,7 @@
         }
 
         .ascii-field-art {
-            font-size: 0.27rem;
+            font-size: min(clamp(0.25rem, 1.3vw, 0.325rem), 0.62svh);
             letter-spacing: 0.005em;
             line-height: 0.93;
             opacity: 0.86;
@@ -795,10 +499,14 @@
         }
 
         .ascii-field-art {
-            font-size: 0.265rem;
+            font-size: min(0.265rem, 0.74svh);
             line-height: 0.91;
             letter-spacing: 0.004em;
         }
+    }
+
+    @keyframes field-appear {
+        from { opacity: 0.45; }
     }
 
     @keyframes field-breathe {
