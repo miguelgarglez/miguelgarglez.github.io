@@ -1,865 +1,399 @@
-<section id="skills" class="skills">
-    <div class="container">
-        <div class="section-heading">
-            <p class="section-kicker">/skill_matrix</p>
-            <h2 class="section-title editorial-title">Technical Skills</h2>
-            <p class="section-copy">
-                A practical map of where my experience is strongest, where my
-                academic foundation supports the work, and where I keep
-                exploring.
-            </p>
-        </div>
+---
+import { Icon } from "astro-icon/components";
 
-        <ul class="skills-disclosure" role="list">
-            <li
-                class="skill-card is-active"
-                tabindex="0"
-                role="button"
-                aria-expanded="true"
-                aria-label="Show Frontend Platform skills"
-            >
-                <div class="skill-card-surface">
-                    <article>
-                        <div class="skill-card-header">
-                            <h3 class="skill-title">FRONTEND PLATFORM</h3>
-                        </div>
-                        <div class="skill-details">
-                            <div class="skill-details-inner">
-                                <ul class="skill-list" role="list">
-                                    <li class="skill-list-item">
-                                        <span class="skill-name"
-                                            >React & TypeScript</span
-                                        >
-                                        <span class="skill-description">
-                                            Professional component-library work
-                                            for frontend teams
-                                        </span>
-                                    </li>
-                                    <li class="skill-list-item">
-                                        <span class="skill-name"
-                                            >Design Systems</span
-                                        >
-                                        <span class="skill-description">
-                                            Tokens, component APIs, Storybook,
-                                            and UI governance
-                                        </span>
-                                    </li>
-                                    <li class="skill-list-item">
-                                        <span class="skill-name"
-                                            >Accessibility</span
-                                        >
-                                        <span class="skill-description">
-                                            Inclusive patterns, WCAG-minded
-                                            implementation, and QA
-                                        </span>
-                                    </li>
-                                    <li class="skill-list-item">
-                                        <span class="skill-name"
-                                            >Release quality</span
-                                        >
-                                        <span class="skill-description">
-                                            Semantic versioning, refactoring,
-                                            docs, and adoption support
-                                        </span>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </article>
-                </div>
-            </li>
+const skillGroups = [
+    {
+        id: "frontend",
+        title: "Frontend & design systems",
+        skills: [
+            ["React & TypeScript", "Product interfaces and reusable components"],
+            ["Component libraries", "Design tokens, component APIs and Storybook"],
+            ["Accessibility", "Accessible UI patterns and testing"],
+        ],
+    },
+    {
+        id: "backend",
+        title: "Backend & data",
+        skills: [
+            ["APIs", "Node.js and REST"],
+            ["Databases", "SQL, PostgreSQL and SQLite"],
+            ["Python", "Projects with Flask and Django"],
+        ],
+    },
+    {
+        id: "tooling",
+        title: "AI & developer tooling",
+        skills: [
+            ["MCP servers", "Component library support and migration guidance"],
+            ["Coding agents", "GitHub Copilot, Codex and Devin"],
+            ["CI & deployment", "GitHub Actions, Vercel and Cloudflare Workers"],
+        ],
+    },
+];
+---
 
-            <li
-                class="skill-card"
-                tabindex="0"
-                role="button"
-                aria-expanded="false"
-                aria-label="Show Backend and Data Foundations skills"
-            >
-                <div class="skill-card-surface">
-                    <article>
-                        <div class="skill-card-header">
-                            <h3 class="skill-title">
-                                BACKEND & DATA FOUNDATIONS
-                            </h3>
-                        </div>
-                        <div class="skill-details">
-                            <div class="skill-details-inner">
-                                <ul class="skill-list" role="list">
-                                    <li class="skill-list-item">
-                                        <span class="skill-name">Python</span>
-                                        <span class="skill-description">
-                                            Academic and project foundations with
-                                            Flask, Django, and data libraries
-                                        </span>
-                                    </li>
-                                    <li class="skill-list-item">
-                                        <span class="skill-name">Databases</span
-                                        >
-                                        <span class="skill-description">
-                                            SQL foundations, PostgreSQL, SQLite,
-                                            and MongoDB
-                                        </span>
-                                    </li>
-                                    <li class="skill-list-item">
-                                        <span class="skill-name"
-                                            >APIs & systems</span
-                                        >
-                                        <span class="skill-description">
-                                            Node.js, REST/GraphQL exposure, and
-                                            distributed-system basics
-                                        </span>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </article>
-                </div>
-            </li>
+<section id="skills" class="skills" aria-labelledby="skills-title">
+    <div class="skills-shell">
+        <h2 id="skills-title" class="editorial-title">Skills</h2>
 
-            <li
-                class="skill-card"
-                tabindex="0"
-                role="button"
-                aria-expanded="false"
-                aria-label="Show AI and Developer Tooling skills"
-            >
-                <div class="skill-card-surface">
-                    <article>
-                        <div class="skill-card-header">
-                            <h3 class="skill-title">AI & DEVELOPER TOOLING</h3>
+        <div class="skills-disclosure">
+            {skillGroups.map(({ id, title, skills }, index) => (
+                <div class="skill-card">
+                    <h3 class="skill-heading">
+                        <button
+                            id={`skills-trigger-${id}`}
+                            class="skill-trigger"
+                            type="button"
+                            aria-expanded={index === 0 ? "true" : "false"}
+                            aria-disabled={index === 0 ? "true" : "false"}
+                            aria-controls={`skills-panel-${id}`}
+                        >
+                            <span class="skill-label">{title}</span>
+                            <span class="skill-rail" aria-hidden="true">
+                                <span class="skill-rail-label">{title}</span>
+                                <Icon name="lucide:chevron-down" />
+                            </span>
+                        </button>
+                    </h3>
+                    <div class="skill-panel" id={`skills-panel-${id}`} inert={index !== 0}>
+                        <div class="skill-panel-content">
+                            <dl>
+                                {skills.map(([label, description]) => (
+                                    <div class="skill-item">
+                                        <dt>{label}</dt>
+                                        <dd>{description}</dd>
+                                    </div>
+                                ))}
+                            </dl>
                         </div>
-                        <div class="skill-details">
-                            <div class="skill-details-inner">
-                                <ul class="skill-list" role="list">
-                                    <li class="skill-list-item">
-                                        <span class="skill-name"
-                                            >MCP support tooling</span
-                                        >
-                                        <span class="skill-description">
-                                            Context, instructions, patterns,
-                                            troubleshooting, and migrations
-                                        </span>
-                                    </li>
-                                    <li class="skill-list-item">
-                                        <span class="skill-name"
-                                            >AI-assisted development</span
-                                        >
-                                        <span class="skill-description">
-                                            Codex, GitHub Copilot, Windsurf,
-                                            Devin, and context workflows
-                                        </span>
-                                    </li>
-                                    <li class="skill-list-item">
-                                        <span class="skill-name"
-                                            >Team enablement</span
-                                        >
-                                        <span class="skill-description">
-                                            Reusable prompts, docs, support
-                                            flows, and adoption patterns
-                                        </span>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </article>
+                    </div>
                 </div>
-            </li>
-
-            <li
-                class="skill-card"
-                tabindex="0"
-                role="button"
-                aria-expanded="false"
-                aria-label="Show Exploratory Engineering skills"
-            >
-                <div class="skill-card-surface">
-                    <article>
-                        <div class="skill-card-header">
-                            <h3 class="skill-title">EXPLORATORY ENGINEERING</h3>
-                        </div>
-                        <div class="skill-details">
-                            <div class="skill-details-inner">
-                                <ul class="skill-list" role="list">
-                                    <li class="skill-list-item">
-                                        <span class="skill-name"
-                                            >Native experiments</span
-                                        >
-                                        <span class="skill-description">
-                                            Light iOS and macOS exploration with
-                                            Swift and SwiftUI
-                                        </span>
-                                    </li>
-                                    <li class="skill-list-item">
-                                        <span class="skill-name"
-                                            >Mobile tinkering</span
-                                        >
-                                        <span class="skill-description">
-                                            Flutter, React Native, and
-                                            cross-platform interface experiments
-                                        </span>
-                                    </li>
-                                    <li class="skill-list-item">
-                                        <span class="skill-name"
-                                            >Cloud & delivery</span
-                                        >
-                                        <span class="skill-description">
-                                            GitHub Actions, Azure pipelines,
-                                            Vercel, Cloudflare Workers
-                                        </span>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </article>
-                </div>
-            </li>
-        </ul>
-
-        <div class="philosophy-reveal">
-            <div class="philosophy">
-                <div class="philosophy-content">
-                    <h3>Development Philosophy</h3>
-                    <p>
-                        “Strong knowledge fundamentals are the key. Technologies
-                        and frameworks come and go; they are tools that help
-                        engineers solve business problems.”
-                    </p>
-                </div>
-            </div>
+            ))}
         </div>
     </div>
 </section>
 
 <script>
-    import {
-        getScrollMotionTools,
-        prefersReducedMotion,
-    } from "../../lib/motion";
+    import { getScrollMotionTools, prefersReducedMotion } from "../../lib/motion";
 
-    document.addEventListener("DOMContentLoaded", async () => {
-        const cards = Array.from(
-            document.querySelectorAll("#skills .skill-card"),
-        );
-        const supportsHover = window.matchMedia(
-            "(hover: hover) and (pointer: fine)",
-        ).matches;
+    const accordion = document.querySelector<HTMLElement>("#skills .skills-disclosure");
 
-        const setActiveCard = (card) => {
-            cards.forEach((item) => {
-                item.classList.remove("is-active");
-                item.setAttribute("aria-expanded", "false");
-            });
-            card.classList.add("is-active");
-            card.setAttribute("aria-expanded", "true");
-        };
+    if (accordion) {
+        const cards = Array.from(accordion.querySelectorAll<HTMLElement>(".skill-card"));
+        const wideLayout = window.matchMedia("(width > 980px)");
+        const canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
 
-        cards.forEach((card) => {
-            card.addEventListener("focusin", () => setActiveCard(card));
-            card.addEventListener("keydown", (event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    setActiveCard(card);
-                }
-            });
+        const hoverDelay = 85;
+        let hoverTarget: HTMLElement | null = null;
+        let hoverTimer: number | undefined;
 
-            if (supportsHover) {
-                card.addEventListener("mouseenter", () => setActiveCard(card));
-            } else {
-                card.addEventListener("click", () => setActiveCard(card));
-            }
-        });
-
-        if (prefersReducedMotion()) {
-            return;
+        function cancelHover() {
+            window.clearTimeout(hoverTimer);
+            hoverTarget = null;
         }
 
-        const { gsap } = await getScrollMotionTools();
+        function activate(card: HTMLElement, instant: boolean) {
+            cancelHover();
+            if (card.querySelector('[aria-expanded="true"]')) return;
 
-        gsap.set("#skills .section-title", { y: 50, opacity: 0 });
-        gsap.set("#skills .skill-card", { y: 56, opacity: 0 });
-        gsap.set("#skills .philosophy-reveal", {
-            y: 36,
-            scale: 0.96,
-            opacity: 0,
+            accordion?.toggleAttribute("data-instant", instant);
+            for (const item of cards) {
+                const isActive = item === card;
+                const trigger = item.querySelector(".skill-trigger");
+                trigger?.setAttribute("aria-expanded", String(isActive));
+                trigger?.setAttribute("aria-disabled", String(isActive));
+                item.querySelector<HTMLElement>(".skill-panel")?.toggleAttribute("inert", !isActive);
+            }
+
+            if (!wideLayout.matches && instant) refreshScrollLayout();
+        }
+
+        function refreshScrollLayout() {
+            if (prefersReducedMotion()) return;
+            void getScrollMotionTools().then(({ ScrollTrigger }) => ScrollTrigger.refresh(true));
+        }
+
+        accordion.addEventListener("transitionend", (event) => {
+            if (event.propertyName !== "grid-template-rows") return;
+            refreshScrollLayout();
         });
 
-        gsap.to("#skills .section-title", {
-            y: 0,
-            opacity: 1,
-            duration: 1,
-            ease: "power2.out",
-            scrollTrigger: {
-                trigger: "#skills",
-                start: "top 70%",
-                end: "bottom 70%",
-                toggleActions: "play none none reverse",
-            },
-        });
+        for (const card of cards) {
+            card.querySelector<HTMLButtonElement>(".skill-trigger")?.addEventListener("click", (event) => {
+                activate(card, event.detail === 0);
+            });
+        }
 
-        gsap.to("#skills .skill-card", {
-            y: 0,
-            opacity: 1,
-            duration: 0.72,
-            stagger: 0.12,
-            ease: "power3.out",
-            force3D: true,
-            scrollTrigger: {
-                trigger: "#skills .skills-disclosure",
-                start: "top 80%",
-                end: "bottom 80%",
-                toggleActions: "play none none reverse",
-            },
-        });
+        accordion.addEventListener("pointermove", (event) => {
+            if (!wideLayout.matches || !canHover.matches || event.pointerType !== "mouse") return;
+            if (!(event.target instanceof Element)) return;
 
-        gsap.to("#skills .philosophy-reveal", {
-            y: 0,
-            scale: 1,
-            opacity: 1,
-            duration: 0.8,
-            ease: "power3.out",
-            force3D: true,
-            scrollTrigger: {
-                trigger: "#skills .philosophy",
-                start: "top 80%",
-                end: "bottom 80%",
-                toggleActions: "play none none reverse",
-            },
+            const card = event.target.closest<HTMLElement>(".skill-card");
+            if (card === hoverTarget) return;
+            cancelHover();
+            if (!card || card.querySelector('[aria-expanded="true"]')) return;
+
+            hoverTarget = card;
+            hoverTimer = window.setTimeout(() => {
+                if (card.matches(":hover")) activate(card, false);
+                else cancelHover();
+            }, hoverDelay);
         });
-    });
+        accordion.addEventListener("pointerleave", cancelHover);
+    }
 </script>
 
 <style>
     .skills {
-        padding: clamp(4.5rem, 9vw, 7rem) 1.25rem;
+        padding: clamp(4rem, 8vw, 7rem) 1.25rem;
         background: var(--bg-light);
         color: var(--text);
-        overflow: hidden;
-        position: relative;
-        /* Adjust if new skills are added so details don't clip in desktop. */
-        --skill-card-height: 430px;
     }
 
-    .skills::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background:
-            linear-gradient(
-                90deg,
-                color-mix(in srgb, var(--border) 36%, transparent) 1px,
-                transparent 1px
-            ),
-            linear-gradient(
-                180deg,
-                color-mix(in srgb, var(--border) 24%, transparent) 1px,
-                transparent 1px
-            );
-        background-size: 96px 96px;
-        mask-image: linear-gradient(
-            180deg,
-            transparent,
-            black 18%,
-            black 82%,
-            transparent
-        );
-        opacity: 0.18;
-        pointer-events: none;
-    }
-
-    .container {
-        max-width: 1240px;
+    .skills-shell {
+        display: grid;
+        gap: clamp(1.5rem, 3vw, 2.5rem);
         margin: 0 auto;
-        position: relative;
+        max-width: var(--container-max);
     }
 
-    .section-heading {
-        max-width: 760px;
-        margin: 0 auto 3rem;
-        text-align: center;
-    }
-
-    .section-kicker {
+    .skills .editorial-title {
         margin: 0;
-        color: var(--primary);
-        font-family: var(--font-mono, monospace);
-        font-size: 0.72rem;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-    }
-
-    .section-copy {
-        max-width: 62ch;
-        margin: 1.15rem auto 0;
-        color: var(--text-muted);
-        font-size: clamp(1rem, 1.35vw, 1.1rem);
-        line-height: 1.7;
     }
 
     .skills-disclosure {
-        list-style: none;
-        padding: 0;
-        margin: 0 0 3rem;
-        display: flex;
-        gap: 1px;
-        align-items: stretch;
-        flex-wrap: nowrap;
-        width: 100%;
+        --skill-width-duration: 360ms;
+        --skill-height-duration: 280ms;
+        --skill-motion-ease: cubic-bezier(0.4, 0, 0.2, 1);
+        border-bottom: 1px solid var(--border);
     }
 
     .skill-card {
-        list-style: none;
-        cursor: pointer;
-        flex: 1 1 0;
-        min-width: 220px;
-        height: var(--skill-card-height);
-        will-change: transform, opacity;
-        transition: flex 0.34s var(--ease-out-quart);
+        min-width: 0;
+        border-top: 1px solid var(--border);
     }
 
-    .skill-card-surface {
-        background: linear-gradient(
-            180deg,
-            color-mix(in srgb, var(--bg-light) 88%, transparent),
-            color-mix(in srgb, var(--bg) 96%, transparent)
-        );
-        border-radius: 0;
-        border: 1px solid var(--border);
-        padding: 1.75rem 1.6rem;
-        position: relative;
-        overflow: hidden;
-        transition:
-            transform 200ms var(--ease-out-quart),
-            border-color 180ms ease,
-            box-shadow 200ms var(--ease-out-quart);
-        box-sizing: border-box;
-        height: 100%;
-    }
-
-    .skill-card::after {
-        content: none;
-    }
-
-    .skill-card-surface::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        border-radius: 0;
-        box-shadow: 0 0 0 rgba(0, 0, 0, 0);
-        transition: box-shadow 0.35s ease;
-        pointer-events: none;
-    }
-
-    .skill-card:focus-within,
-    .skill-card.is-active {
-        flex: 2.5 1 0;
-    }
-
-    .skill-card:focus-within .skill-card-surface,
-    .skill-card.is-active .skill-card-surface {
-        border-color: color-mix(in srgb, var(--primary) 34%, var(--border));
-        box-shadow: inset 0 1px 0
-            color-mix(in srgb, var(--primary) 26%, transparent);
-    }
-
-    .skill-card:focus-visible {
-        outline: none;
-        border-radius: 0;
-        box-shadow: 0 0 0 3px var(--focus-ring-soft);
-    }
-
-    .skill-card article {
-        display: flex;
-        gap: 0;
-        height: 100%;
-        align-items: flex-start;
-    }
-
-    .skill-card-header {
-        display: flex;
-        flex-direction: row;
-        align-items: flex-start;
-        gap: 0.8rem;
-        flex: 0 0 auto;
-        height: 100%;
-    }
-
-    .skill-title {
-        font-family: var(--font-mono, monospace);
-        font-size: 0.9rem;
-        font-weight: 500;
-        color: var(--primary);
+    .skill-heading {
         margin: 0;
-        writing-mode: vertical-rl;
-        text-orientation: mixed;
-        letter-spacing: 0.08em;
-        line-height: 1.1;
-        height: auto;
-        display: inline-flex;
-        align-items: flex-start;
+        font: inherit;
     }
 
-    .skill-details {
-        overflow: hidden;
-        flex: 0 0 auto;
-        max-width: 0;
-        min-width: 0;
-        opacity: 0;
-        visibility: hidden;
-        transform: translateX(-8px);
-        margin-left: 0;
-        transition:
-            max-width 0.36s var(--ease-out-quart),
-            margin-left 0.24s ease,
-            transform 0.16s var(--ease-out-quart),
-            opacity 80ms ease,
-            visibility 0s linear 80ms;
-    }
-
-    .skill-details-inner {
-        padding-top: 0;
-        opacity: 0;
-        transform: translateY(-8px);
-        width: 100%;
-        min-width: 0;
-        transition:
-            opacity 80ms ease,
-            transform 120ms var(--ease-out-quart);
-        transition-delay: 0s;
-    }
-
-    .skill-card:focus-within .skill-details-inner,
-    .skill-card.is-active .skill-details-inner {
-        opacity: 1;
-        transform: translateY(0);
-        transition-delay: 0.16s;
-    }
-
-    .skill-card:focus-within .skill-details,
-    .skill-card.is-active .skill-details {
-        max-width: 520px;
-        opacity: 1;
-        visibility: visible;
-        transform: translateX(0);
-        flex: 1 1 auto;
-        margin-left: 1.5rem;
-        overflow: visible;
-        transition:
-            max-width 0.34s var(--ease-out-quart),
-            margin-left 0.2s ease,
-            transform 0.22s var(--ease-out-quart),
-            opacity 120ms ease 120ms,
-            visibility 0s;
-    }
-
-    .skill-list {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-        display: grid;
-        gap: 0.9rem;
-        width: 100%;
-        min-width: 0;
-        align-content: center;
-    }
-
-    .skill-list-item {
-        width: 100%;
-        box-sizing: border-box;
-        min-width: 0;
-        display: grid;
-        gap: 0.5rem;
-        padding-bottom: 0.8rem;
-        border-bottom: 1px solid var(--border-muted);
-    }
-
-    .skill-name {
-        display: inline-flex;
+    .skill-trigger {
+        display: flex;
         align-items: center;
-        width: fit-content;
-        max-width: 100%;
-        font-family: var(--font-mono, monospace);
-        font-weight: 500;
-        color: var(--text);
-        font-size: 0.72rem;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        padding: 0;
-        border-radius: 999px;
-        border: 0;
-        background: transparent;
-        opacity: 0;
-        transform: translateX(-10px);
-        transition:
-            opacity 80ms ease,
-            transform 120ms var(--ease-out-quart);
-    }
-
-    .skill-card:focus-within .skill-name,
-    .skill-card.is-active .skill-name {
-        opacity: 1;
-        transform: translateX(0);
-        transition-delay: 0.18s;
-    }
-
-    .skill-description {
-        color: var(--text-muted);
-        font-size: 0.92rem;
-        line-height: 1.55;
-        opacity: 0;
-        transform: translateX(-10px);
-        transition:
-            opacity 80ms ease,
-            transform 120ms var(--ease-out-quart);
-    }
-
-    .skill-card:focus-within .skill-description,
-    .skill-card.is-active .skill-description {
-        opacity: 1;
-        transform: translateY(0);
-        transition-delay: 0.2s;
-    }
-
-    .philosophy {
-        --philosophy-ease: cubic-bezier(0.23, 1, 0.32, 1);
-        background:
-            linear-gradient(
-                180deg,
-                color-mix(in srgb, var(--bg-light) 35%, transparent),
-                transparent 65%
-            ),
-            var(--bg);
-        padding: clamp(1.35rem, 3vw, 2rem);
-        border-radius: 0;
-        border: 1px solid var(--border);
-        box-shadow: none;
-        text-align: left;
-        position: relative;
-        overflow: hidden;
-        transition:
-            transform 220ms var(--philosophy-ease),
-            border-color 220ms var(--philosophy-ease);
-    }
-
-    .philosophy-reveal {
-        will-change: transform, opacity;
-    }
-
-    .philosophy::before {
-        content: "";
-        position: absolute;
-        inset: 0 0 auto;
+        justify-content: space-between;
+        gap: 1rem;
         width: 100%;
-        height: 1px;
-        background: linear-gradient(90deg, var(--primary), transparent 62%);
-        opacity: 0.65;
-        pointer-events: none;
+        min-height: 3.5rem;
+        padding: 0.75rem 0;
+        border: 0;
+        background: none;
+        color: var(--text-muted);
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+        transition: color 150ms ease;
     }
 
-    .philosophy::after {
-        content: none;
-    }
-
-    .philosophy:hover,
-    .philosophy:focus-within {
-        transform: translateY(-2px);
-        border-color: color-mix(in srgb, var(--primary) 50%, var(--border));
-    }
-
-    .philosophy-content {
-        position: relative;
-        z-index: 1;
-        display: grid;
-        gap: 0.75rem;
-        justify-items: start;
-    }
-
-    .philosophy h3 {
-        font-size: 0.72rem;
-        color: var(--primary);
-        margin: 0;
-        font-family: var(--font-mono, monospace);
-        font-weight: 500;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-    }
-
-    .philosophy p {
-        font-size: clamp(1rem, 1.35vw, 1.15rem);
+    .skill-trigger[aria-expanded="true"] {
         color: var(--text);
-        font-style: normal;
-        line-height: 1.6;
-        margin: 0;
-        max-width: 720px;
+        font-weight: 600;
+        cursor: default;
     }
 
-    @media (max-width: 1100px) {
+    .skill-trigger:focus-visible {
+        outline: 2px solid var(--focus-ring);
+        outline-offset: -2px;
+    }
+
+    .skill-rail {
+        display: flex;
+    }
+
+    .skill-rail-label {
+        display: none;
+    }
+
+    .skill-trigger svg {
+        width: 1rem;
+        height: 1rem;
+        flex-shrink: 0;
+    }
+
+    .skill-trigger[aria-expanded="true"] svg {
+        visibility: hidden;
+    }
+
+    .skill-panel dl {
+        margin: 0;
+    }
+
+    .skill-item {
+        display: grid;
+        gap: 0.25rem 1rem;
+        padding: 0.65rem 0;
+        border-top: 1px solid var(--border-muted);
+        font-size: 0.925rem;
+        line-height: 1.5;
+    }
+
+    .skill-item dt {
+        font-weight: 500;
+    }
+
+    .skill-item dd {
+        margin: 0;
+        color: var(--text-muted);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .skill-trigger:hover {
+            color: var(--text);
+        }
+    }
+
+    @media (width > 980px) {
         .skills-disclosure {
-            flex-direction: column;
-            gap: 0;
-            align-items: stretch;
+            display: flex;
+            border: 1px solid var(--border);
         }
 
         .skill-card {
-            flex: 1 1 100%;
-            width: 100%;
-            max-width: 100%;
-            min-width: 0;
-            height: auto;
-        }
-
-        .skill-card:focus-within,
-        .skill-card.is-active {
-            flex: 1 1 100%;
-        }
-
-        .skill-card-surface {
-            height: auto;
-            min-height: 100%;
-            padding: 1.1rem 1rem;
-            border-top-width: 0;
-        }
-
-        .skill-card:first-child .skill-card-surface {
-            border-top-width: 1px;
-        }
-
-        .skill-card article {
-            flex-direction: column;
-        }
-
-        .skill-details {
-            width: 100%;
-            max-width: none;
+            position: relative;
             display: grid;
-            grid-template-rows: 0fr;
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(-6px);
-            margin-left: 0;
-            transition:
-                grid-template-rows 0.45s ease,
-                opacity 0.35s ease,
-                transform 0.35s ease,
-                visibility 0s linear 0.35s;
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: auto 1fr;
+            flex: 0 0 3.5rem;
+            overflow: clip;
+            min-height: 15.5rem;
+            border-top: 0;
+            transition: flex-grow var(--skill-width-duration) var(--skill-motion-ease);
         }
 
-        .skill-card:focus-within .skill-details,
-        .skill-card.is-active .skill-details {
+        .skill-card + .skill-card {
+            border-left: 1px solid var(--border);
+        }
+
+        .skill-card:has([aria-expanded="true"]) {
+            flex-grow: 1;
+            background: var(--bg);
+        }
+
+        .skill-card:has(.skill-trigger:focus-visible) {
+            outline: 2px solid var(--focus-ring);
+            outline-offset: -2px;
+            z-index: 1;
+        }
+
+        .skill-trigger:focus-visible {
+            outline: none;
+        }
+
+        .skill-trigger,
+        .skill-trigger[aria-expanded="true"] {
+            padding: 1.5rem 1.75rem 1rem;
+            font-family: var(--font-display);
+            font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+            font-weight: 400;
+            line-height: 1.12;
+            letter-spacing: -0.035em;
+            white-space: nowrap;
+        }
+
+        .skill-rail {
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 3.5rem;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.25rem 0;
+            font-family: var(--font-body);
+            font-size: 0.85rem;
+            letter-spacing: normal;
+            opacity: 1;
+            transition: opacity 140ms ease;
+        }
+
+        .skill-rail-label {
+            display: block;
+            writing-mode: vertical-rl;
+            rotate: 180deg;
+        }
+
+        .skill-rail svg {
+            rotate: -90deg;
+        }
+
+        .skill-trigger[aria-expanded="true"] .skill-rail {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .skill-label,
+        .skill-panel {
+            opacity: 1;
+            transition: opacity 160ms ease 95ms;
+        }
+
+        .skill-trigger[aria-expanded="false"] .skill-label,
+        .skill-panel[inert] {
+            opacity: 0;
+            transition: opacity 100ms ease;
+        }
+
+        .skill-panel {
+            overflow: clip;
+            padding: 0 1.75rem 1.25rem;
+        }
+
+        .skill-panel dl {
+            min-width: 36rem;
+        }
+
+        .skill-item {
+            grid-template-columns: 12rem minmax(0, 1fr);
+        }
+    }
+
+    @media (width <= 980px) {
+        .skill-panel {
+            display: grid;
             grid-template-rows: 1fr;
             opacity: 1;
-            visibility: visible;
-            transform: translateY(0);
-            margin-left: 0;
-            overflow: visible;
-            margin-top: 0.9rem;
             transition:
-                grid-template-rows 0.45s ease,
-                opacity 0.24s ease 0.08s,
-                transform 0.3s ease,
-                visibility 0s;
+                grid-template-rows var(--skill-height-duration) var(--skill-motion-ease),
+                opacity 180ms ease;
         }
 
-        .skill-details-inner {
+        .skill-panel[inert] {
+            grid-template-rows: 0fr;
+            opacity: 0;
+        }
+
+        .skill-panel-content {
+            min-height: 0;
             overflow: hidden;
-            min-width: 0;
         }
 
-        .skill-card:focus-within .skill-details-inner,
-        .skill-card.is-active .skill-details-inner {
-            transition-delay: 0s;
-        }
-
-        .skill-card:focus-within .skill-description,
-        .skill-card.is-active .skill-description {
-            transition-delay: 0s;
-        }
-
-        .skill-card:focus-within .skill-name,
-        .skill-card.is-active .skill-name {
-            transition-delay: 0s;
-        }
-
-        .skill-title {
-            font-size: 1.05rem;
-            writing-mode: horizontal-tb;
-            height: auto;
-            letter-spacing: 0.02em;
-            width: 100%;
-        }
-
-        .skill-list {
-            gap: 0.65rem;
-        }
-
-        .skill-list-item {
-            gap: 0.35rem;
-            padding-bottom: 0.65rem;
-        }
-
-        .skill-description {
-            font-size: 0.9rem;
-            line-height: 1.5;
+        .skill-panel dl {
+            padding-bottom: 1.25rem;
         }
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 720px) {
         .skills {
-            padding: 3rem 1rem;
+            padding: 3.5rem 1rem;
         }
+    }
 
-        .skills-disclosure {
-            margin-bottom: 2rem;
-        }
+    .skills-disclosure[data-instant] :is(.skill-card, .skill-panel, .skill-label, .skill-rail) {
+        transition: none;
+    }
 
-        .philosophy {
-            padding: 1.15rem 0;
-            border-left-width: 0;
-            border-right-width: 0;
-            background: transparent;
-        }
-
-        .skill-card {
-            height: auto;
-            min-height: 0;
-            width: 100%;
-            max-width: 100%;
-            min-width: 0;
-        }
-
-        .skill-card article {
-            flex-direction: column;
-        }
-
-        .skill-card-surface {
-            padding: 1rem 0;
-            border-left-width: 0;
-            border-right-width: 0;
-            background: transparent;
-        }
-
-        body.light .skill-card-surface {
-            background: transparent;
-        }
-
-        .skill-details {
-            margin-left: 0;
-        }
-
-        .skill-card-header {
-            align-items: flex-start;
-        }
-
-        .skill-title {
-            font-size: 0.95rem;
-        }
-
-        .skill-name {
-            font-size: 0.68rem;
-        }
-
-        .skill-description {
-            font-size: 0.86rem;
+    @media (prefers-reduced-motion: reduce) {
+        .skills-disclosure :is(.skill-card, .skill-panel, .skill-trigger, .skill-label, .skill-rail) {
+            transition: none;
         }
     }
 </style>
