@@ -1,13 +1,11 @@
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
-import { MessageSquareIcon } from 'lucide-react';
 import { nanoid } from 'nanoid';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { StickToBottomContext } from 'use-stick-to-bottom';
 import {
   Conversation,
   ConversationContent,
-  ConversationEmptyState,
   ConversationLayoutPin,
   ConversationScrollButton,
 } from '@/components/ai-elements/conversation';
@@ -366,13 +364,6 @@ export default function Chat({
   const canRetry =
     Boolean(chatError) &&
     (messages.length > 0 || lastSubmittedText.trim().length > 0);
-  const suggestedQuestions = [
-    'What kind of engineer is Miguel?',
-    'How does Miguel use AI in engineering?',
-    'How does this CV chat work?',
-    'What has Miguel built outside work?',
-  ];
-
   useEffect(() => {
     setFocusedBoardKey(null);
   }, [lastMessageId]);
@@ -461,36 +452,8 @@ export default function Chat({
               <ConversationContent
                 className={cn('pb-6', centerColumn && 'mx-auto w-full max-w-[720px]')}
               >
-                {messages.length === 0 && layout === 'expanded' ? (
-                  <EditorialEmptyState onPick={setInput} />
-                ) : messages.length === 0 ? (
-                  <ConversationEmptyState
-                    className="justify-start gap-5 pt-8 sm:justify-center sm:pt-8"
-                  >
-                    <div className="grid size-12 place-items-center rounded-full border border-border bg-background text-primary">
-                      <MessageSquareIcon className="size-5" />
-                    </div>
-                    <div className="space-y-1">
-                      <h3 className="text-base font-semibold text-foreground">
-                        Ask Miguel
-                      </h3>
-                      <p className="text-sm text-muted-foreground">
-                        Try a focused question about the CV.
-                      </p>
-                    </div>
-                    <div className="flex max-w-md flex-wrap justify-center gap-2">
-                      {suggestedQuestions.map((question) => (
-                        <button
-                          type="button"
-                          key={question}
-                          className="min-h-10 rounded-full border border-border bg-background/60 px-3.5 py-2 text-sm text-muted-foreground transition-colors hover:border-[color:var(--primary)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)]"
-                          onClick={() => setInput(question)}
-                        >
-                          <span>{question}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </ConversationEmptyState>
+                {messages.length === 0 ? (
+                  <EditorialEmptyState layout={layout} onPick={setInput} />
                 ) : (
                   messages.map((message, index) => (
                     <Message from={message.role} key={message.id}>

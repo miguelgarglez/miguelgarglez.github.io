@@ -4,7 +4,7 @@ import {
   Minimize2Icon,
   XIcon,
 } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import {
   applyVisualViewportFrame,
@@ -40,7 +40,6 @@ export default function ChatLauncher({
   const panelRef = useRef<HTMLDivElement | null>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const closeTimeoutRef = useRef<number | null>(null);
-  const lockedScrollYRef = useRef(0);
   // Keeps the expanded geometry while the close animation plays.
   const closingFromRef = useRef<Exclude<PanelState, "closed">>("open");
   const isOpen = panelState !== "closed";
@@ -167,22 +166,20 @@ export default function ChatLauncher({
     if (isCompact && isExpanded) setPanelState("open");
   }, [isCompact, isExpanded]);
 
-  useEffect(() => {
-    const shouldLock = isOpen && isCompact;
-    if (!shouldLock) {
-      document.body.classList.remove("chat-page-open");
-      document.body.style.top = "";
-      return;
-    }
+  useLayoutEffect(() => {
+    if (!isOpen || !isCompact) return;
 
-    lockedScrollYRef.current = window.scrollY;
-    document.body.classList.add("chat-page-open");
-    document.body.style.top = `-${lockedScrollYRef.current}px`;
+    const { body } = document;
+    const scrollY = window.scrollY;
+    const previousTop = body.style.top;
+
+    body.style.top = `-${scrollY}px`;
+    body.classList.add("chat-page-open");
 
     return () => {
-      document.body.classList.remove("chat-page-open");
-      document.body.style.top = "";
-      window.scrollTo(0, lockedScrollYRef.current);
+      body.classList.remove("chat-page-open");
+      body.style.top = previousTop;
+      window.scrollTo({ top: scrollY, behavior: "instant" });
     };
   }, [isCompact, isOpen]);
 
