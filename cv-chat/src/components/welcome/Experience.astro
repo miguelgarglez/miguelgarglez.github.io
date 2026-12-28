@@ -32,18 +32,20 @@ import { roles } from "../../data/experience";
                                 Role details
                                 <Icon name="lucide:chevron-down" aria-hidden="true" />
                             </summary>
-                            <ul class="achievements">
-                                {role.achievements.map((achievement) => (
-                                    <li>{achievement}</li>
-                                ))}
-                            </ul>
-                            <button
-                                class="role-prompt"
-                                type="button"
-                                data-chat-prompt={role.prompt}
-                            >
-                                {role.prompt}
-                            </button>
+                            <div data-disclosure-content>
+                                <ul class="achievements">
+                                    {role.achievements.map((achievement) => (
+                                        <li>{achievement}</li>
+                                    ))}
+                                </ul>
+                                <button
+                                    class="role-prompt"
+                                    type="button"
+                                    data-chat-prompt={role.prompt}
+                                >
+                                    {role.prompt}
+                                </button>
+                            </div>
                         </details>
                     </article>
                 ))
@@ -53,8 +55,6 @@ import { roles } from "../../data/experience";
 </section>
 
 <script>
-    import { getScrollMotionTools, prefersReducedMotion } from "../../lib/motion";
-
     document
         .querySelectorAll<HTMLButtonElement>("#experience [data-chat-prompt]")
         .forEach((button) => {
@@ -66,15 +66,6 @@ import { roles } from "../../data/experience";
                 );
             });
         });
-
-    if (!prefersReducedMotion()) {
-        document.querySelectorAll("#experience details").forEach((details) => {
-            details.addEventListener("toggle", async () => {
-                const { ScrollTrigger } = await getScrollMotionTools();
-                ScrollTrigger.refresh(true);
-            });
-        });
-    }
 </script>
 
 <style>

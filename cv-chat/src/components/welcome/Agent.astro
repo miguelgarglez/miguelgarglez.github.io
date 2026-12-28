@@ -39,17 +39,19 @@ const engineeringNotes = [
           How the chat works
           <Icon name="lucide:chevron-down" aria-hidden="true" />
         </summary>
-        <dl>
-          {engineeringNotes.map(({ title, body }) => (
-            <div class="agent-note">
-              <dt>{title}</dt>
-              <dd>{body}</dd>
-            </div>
-          ))}
-        </dl>
-        <button type="button" class="agent-method-question" data-chat-prompt={chatMethodQuestion}>
-          Ask the chat how it works
-        </button>
+        <div data-disclosure-content>
+          <dl>
+            {engineeringNotes.map(({ title, body }) => (
+              <div class="agent-note">
+                <dt>{title}</dt>
+                <dd>{body}</dd>
+              </div>
+            ))}
+          </dl>
+          <button type="button" class="agent-method-question" data-chat-prompt={chatMethodQuestion}>
+            Ask the chat how it works
+          </button>
+        </div>
       </details>
     </div>
   </div>

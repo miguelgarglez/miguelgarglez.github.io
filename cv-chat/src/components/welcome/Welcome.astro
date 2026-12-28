@@ -26,7 +26,86 @@ import ChatLauncher from '../chat/ChatLauncher.astro';
   <ChatLauncher />
 </div>
 
+<script>
+  import { getScrollMotionTools, prefersReducedMotion } from '../../lib/motion';
+
+  const openingDuration = 320;
+  const closingDuration = 200;
+  const easing = 'cubic-bezier(0.22, 0.65, 0.35, 1)';
+
+  function refreshScrollLayout() {
+    if (prefersReducedMotion()) return;
+    void getScrollMotionTools().then(({ ScrollTrigger }) => ScrollTrigger.refresh(true));
+  }
+
+  for (const content of document.querySelectorAll<HTMLElement>('[data-disclosure-content]')) {
+    const details = content.closest('details');
+    const summary = details?.querySelector('summary');
+    if (!details || !summary) continue;
+
+    let animation: Animation | undefined;
+    let targetOpen = details.open;
+
+    details.addEventListener('toggle', () => {
+      if (!animation) refreshScrollLayout();
+    });
+
+    summary.addEventListener('click', (event) => {
+      const nextOpen = !(animation ? targetOpen : details.open);
+      const keyboard = event.detail === 0 && summary.matches(":focus-visible");
+      if (keyboard || prefersReducedMotion()) {
+        if (animation) {
+          event.preventDefault();
+          animation.cancel();
+          animation = undefined;
+          content.inert = false;
+          content.removeAttribute('data-disclosure-moving');
+          details.open = nextOpen;
+          refreshScrollLayout();
+        }
+        return;
+      }
+
+      event.preventDefault();
+      const startHeight = details.open ? content.getBoundingClientRect().height : 0;
+      const startOpacity = details.open ? getComputedStyle(content).opacity : 0.35;
+      animation?.cancel();
+      targetOpen = nextOpen;
+      details.open = true;
+      content.inert = !targetOpen;
+      content.setAttribute('data-disclosure-moving', '');
+
+      const endHeight = targetOpen ? content.getBoundingClientRect().height : 0;
+      const transition = content.animate(
+        [
+          { height: `${startHeight}px`, opacity: startOpacity },
+          { height: `${endHeight}px`, opacity: targetOpen ? 1 : 0.35 },
+        ],
+        { duration: targetOpen ? openingDuration : closingDuration, easing, fill: 'both' },
+      );
+      animation = transition;
+      transition.onfinish = () => {
+        if (animation !== transition) return;
+        details.open = targetOpen;
+        transition.cancel();
+        animation = undefined;
+        content.inert = false;
+        content.removeAttribute('data-disclosure-moving');
+        refreshScrollLayout();
+      };
+    });
+  }
+</script>
+
 <style>
+  :global([data-disclosure-content]) {
+    display: flow-root;
+  }
+
+  :global([data-disclosure-moving]) {
+    overflow: clip;
+  }
+
   #container {
     font-family: var(--font-body);
   }
