@@ -20,10 +20,7 @@ const engineeringNotes = [
 
 <section id="agent" class="agent" aria-labelledby="agent-title">
   <div class="section-shell agent-shell">
-    <div class="agent-heading">
-      <h2 id="agent-title" class="editorial-title">Profile chat</h2>
-      <button type="button" class="agent-open" data-agent-open>Open chat</button>
-    </div>
+    <h2 id="agent-title" class="editorial-title">Profile chat</h2>
 
     <div class="agent-content">
       <div class="agent-questions">
@@ -33,6 +30,8 @@ const engineeringNotes = [
           </button>
         ))}
       </div>
+
+      <button type="button" class="agent-open" data-agent-open>Open chat</button>
 
       <details class="agent-method">
         <summary>
@@ -82,22 +81,16 @@ const engineeringNotes = [
     margin: 0;
   }
 
-  .agent-heading {
-    display: grid;
-    justify-items: start;
-    align-content: start;
-    gap: 1.5rem;
-  }
-
   .agent-content {
     display: grid;
-    gap: 1rem;
+    gap: 0.25rem;
     min-width: 0;
   }
 
   .agent-questions {
     display: grid;
     gap: 0.5rem;
+    margin-bottom: 0.5rem;
   }
 
   .agent :is(button, summary) {
@@ -109,13 +102,16 @@ const engineeringNotes = [
   }
 
   .agent-open {
+    justify-self: start;
     border: 0;
-    border-radius: 999px;
-    background: var(--text);
-    color: var(--bg);
-    padding: 0.65rem 1rem;
-    font-weight: 600;
-    transition: background-color 160ms ease;
+    background: none;
+    color: var(--text);
+    padding: 0;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    transition: color 160ms ease;
   }
 
   .agent-question {
@@ -123,7 +119,8 @@ const engineeringNotes = [
     border-radius: var(--radius-md);
     background: var(--bg);
     color: var(--text);
-    padding: 0.75rem 1rem;
+    padding: 0.85rem 1rem;
+    font-weight: 550;
     transition: border-color 160ms ease;
   }
 
@@ -180,11 +177,17 @@ const engineeringNotes = [
 
   @media (hover: hover) and (pointer: fine) {
     .agent-open:hover {
-      background: color-mix(in srgb, var(--text) 86%, var(--bg));
+      color: var(--primary);
     }
 
     .agent-question:hover {
       border-color: var(--primary);
+    }
+  }
+
+  @media (width > 980px) {
+    .agent-questions {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
