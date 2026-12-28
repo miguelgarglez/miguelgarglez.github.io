@@ -142,7 +142,8 @@ const learningGroups = [
 
 <style>
   .education {
-    padding: clamp(4rem, 8vw, 7rem) 1.25rem;
+    padding-block: clamp(4rem, 8vw, 7rem) var(--section-transition-space);
+    padding-inline: 1.25rem;
     background: var(--bg);
     color: var(--text);
   }
@@ -339,7 +340,8 @@ const learningGroups = [
 
   @media (max-width: 720px) {
     .education {
-      padding: 3.5rem 1rem;
+      padding-block: 3.5rem var(--section-transition-space);
+      padding-inline: 1rem;
     }
 
     .academic-row,

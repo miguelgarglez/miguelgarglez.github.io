@@ -145,7 +145,8 @@ const skillGroups = [
 
 <style>
     .skills {
-        padding: clamp(4rem, 8vw, 7rem) 1.25rem;
+        padding-block: var(--section-transition-space);
+        padding-inline: 1.25rem;
         background: var(--bg-light);
         color: var(--text);
     }
@@ -383,7 +384,8 @@ const skillGroups = [
 
     @media (max-width: 720px) {
         .skills {
-            padding: 3.5rem 1rem;
+            padding-block: var(--section-transition-space);
+            padding-inline: 1rem;
         }
     }
 

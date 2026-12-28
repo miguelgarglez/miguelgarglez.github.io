@@ -125,6 +125,12 @@ const currentYear = new Date().getFullYear();
         margin: 0;
     }
 
+    @media (max-width: 1023px) {
+        .footer-bottom p {
+            padding-inline-end: calc(5rem + var(--safe-area-right));
+        }
+    }
+
     @media (max-width: 768px) {
         #footer {
             padding: 2rem 1rem;

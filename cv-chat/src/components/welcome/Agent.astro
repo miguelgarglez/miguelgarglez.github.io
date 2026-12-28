@@ -73,7 +73,8 @@ const engineeringNotes = [
 
 <style>
   .agent {
-    padding: clamp(4rem, 8vw, 7rem) 1.25rem;
+    padding-block: var(--section-transition-space) clamp(4rem, 8vw, 7rem);
+    padding-inline: 1.25rem;
     color: var(--text);
   }
 
@@ -196,7 +197,8 @@ const engineeringNotes = [
 
   @media (max-width: 720px) {
     .agent {
-      padding: 3.5rem 1rem;
+      padding-block: var(--section-transition-space) 3.5rem;
+      padding-inline: 1rem;
     }
   }
 
