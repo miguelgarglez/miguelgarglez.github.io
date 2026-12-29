@@ -17,7 +17,8 @@ export type ProjectCategory =
   | "frontend-case-study"
   | "open-source"
   | "native-app"
-  | "hackathon";
+  | "hackathon"
+  | "technical-challenge";
 
 export type ProjectStage = "active" | "maintained" | "archived";
 
@@ -61,7 +62,7 @@ export type Project = {
   liveUrl?: string;
   caseStudyUrl?: string;
   /** Optional visual theme for the project detail page. */
-  theme?: "hackspain" | "bananabank";
+  theme?: "hackspain" | "bananabank" | "theker";
 };
 
 const projectDetailPath = (slug: string) => `/projects/${slug}`;
@@ -259,6 +260,47 @@ export const projects: Project[] = [
     liveUrl: "https://www.youtube.com/watch?v=arIuPMPokuY",
     caseStudyUrl: projectDetailPath("xfold"),
     theme: "hackspain",
+  },
+  {
+    slug: "doc-assistant",
+    title: "doc-assistant",
+    displayName: "Doc Assistant",
+    href: "/projects/doc-assistant/",
+    description:
+      "A local assistant for technical documents and invoices, built for a THEKER interview challenge.",
+    stack: ["Next.js", "TypeScript", "FastAPI", "Python", "llama.cpp"],
+    status: "Technical challenge",
+    year: 2026,
+    category: "technical-challenge",
+    stage: "archived",
+    featured: false,
+    role: "Full-stack engineer",
+    summary:
+      "I built a local assistant for technical documents and invoices. Ask a question in plain language and check the passage behind the answer.",
+    capabilities: [],
+    sections: [
+      {
+        title: "Citations you can check",
+        body: "Each answer points to the document, page or section, and passage it relies on. The app checks those citations before showing the answer. When it cannot find enough evidence, it says so.",
+      },
+      {
+        title: "When invoices are ambiguous",
+        body: "If several invoices match, the assistant asks which one you mean. It uses the model to interpret the question and code to look up the records and calculate amounts.",
+      },
+    ],
+    images: [
+      {
+        src: "/projects/doc-assistant/citations.png",
+        alt: "Doc Assistant answering a question about a demo sensor and citing its source document",
+      },
+      {
+        src: "/projects/doc-assistant/invoice-clarification.png",
+        alt: "Doc Assistant asking which invoice the user means when several records match",
+      },
+    ],
+    repositoryUrl: "https://github.com/miguelgarglez/doc-assistant",
+    caseStudyUrl: projectDetailPath("doc-assistant"),
+    theme: "theker",
   },
   {
     slug: "wellstudio-platform",

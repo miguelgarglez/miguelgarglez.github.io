@@ -202,6 +202,22 @@ export const projects: ProjectBlock[] = [
     priority: 86,
   },
   {
+    id: 'doc-assistant',
+    title: 'Doc Assistant',
+    shortSummary:
+      'Local assistant for technical documents and invoices from a THEKER interview challenge.',
+    solution:
+      'Checks citations and declines answers without evidence. Asks for clarification when multiple invoices match and calculates amounts in code.',
+    technologies: ['Next.js', 'TypeScript', 'FastAPI', 'Python', 'llama.cpp'],
+    links: {
+      repo: 'https://github.com/miguelgarglez/doc-assistant',
+      article: 'https://miguelgarglez.com/projects/doc-assistant/',
+    },
+    tags: ['doc-assistant', 'local-ai', 'rag', 'ocr'],
+    visibility: 'public',
+    priority: 65,
+  },
+  {
     id: 'genai-intensive-capstone',
     title: 'Google GenAI Intensive capstone',
     shortSummary:
