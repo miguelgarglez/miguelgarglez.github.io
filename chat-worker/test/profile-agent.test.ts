@@ -451,9 +451,11 @@ describe('visible suggested-prompt retrieval', () => {
   });
 
   it('grounds side projects in directory builds, not Santander work', () => {
-    const context = run('What has Miguel built outside work?');
+    const question = 'What has Miguel built outside work?';
+    const { context, messages } = runProfileAgent({ question, inboundMessages: [] });
 
     assert.equal(context.intent, 'projects');
+    assert.match(messages[0].content, /first sentence by naming WellStudio.*bookings, member credits, and payments.*Video Digest.*XFOLD/);
     assert.deepEqual(ids(context.selectedProjects), [
       'wellstudio-platform',
       'video-digest',

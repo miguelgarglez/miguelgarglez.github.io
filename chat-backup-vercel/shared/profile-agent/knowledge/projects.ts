@@ -88,7 +88,7 @@ export const projects: ProjectBlock[] = [
     id: 'wellstudio-platform',
     title: 'wellstudio_platform',
     shortSummary:
-      'One product for a boutique gym: public schedule, member bookings, staff desk, and online packs on the same rules.',
+      'A full-stack demo for a boutique fitness studio. It connects class bookings, member credit balances, and payments for credit packs in one application, with a public schedule and tools for staff. It uses synthetic data and supports simulated payments or Stripe test mode.',
     problem:
       'Studios often run a marketing site, a booking tool, and payments as separate pieces, so staff patch gaps instead of coaching.',
     solution:

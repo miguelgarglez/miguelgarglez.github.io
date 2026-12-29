@@ -106,7 +106,7 @@ export function runProfileAgent(input: {
     profileAssistantPolicy,
     buildContextText(context),
     ...(parts.richCard ? [buildRichCardPolicy(parts.richCard)] : []),
-    ...(focusedExperience ? [focusedExperience.guidance] : []),
+    ...(suggested?.answerGuidance ? [suggested.answerGuidance] : []),
   ].join('\n\n');
   const fallbackUserMessage: ChatMessage = {
     role: 'user',

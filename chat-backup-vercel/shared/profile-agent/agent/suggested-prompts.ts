@@ -9,7 +9,8 @@ export type SuggestedPromptContract = {
   blockIds: string[];
   projectIds?: string[];
   memoryIds?: string[];
-  focusedExperience?: { company: string; guidance: string };
+  focusedExperience?: { company: string };
+  answerGuidance?: string;
   /** Paraphrases (any language) that should pin the same context. */
   aliases?: string[];
 };
@@ -51,9 +52,9 @@ export const suggestedPromptContracts: SuggestedPromptContract[] = [
     memoryIds: ['santander-product-onboarding-team'],
     focusedExperience: {
       company: 'Open Digital Services (Santander Group)',
-      guidance:
-        'Open with what Miguel builds now: the React and TypeScript application flows for Santander business accounts in Mexico and the UK. Explain that he represents frontend with Product and helps set priorities and decide how market requirements translate into the interface. Then cover his earlier Kubit work and the unofficial MCP server in that order.',
     },
+    answerGuidance:
+      'Open with what Miguel builds now: the React and TypeScript application flows for Santander business accounts in Mexico and the UK. Explain that he represents frontend with Product and helps set priorities and decide how market requirements translate into the interface. Then cover his earlier Kubit work and the unofficial MCP server in that order.',
   },
   {
     prompt: "Summarize Miguel's QA background",
@@ -88,9 +89,12 @@ export const suggestedPromptContracts: SuggestedPromptContract[] = [
   {
     prompt: 'What has Miguel built outside work?',
     intent: 'projects',
-    factIds: ['hackspain-xfold', 'tdots-banana-bank'],
-    blockIds: ['directory-page', 'hackspain-xfold', 'tdots-banana-bank'],
+    factIds: ['hackspain-xfold'],
+    blockIds: ['directory-page', 'hackspain-xfold'],
     projectIds: ['wellstudio-platform', 'video-digest', 'xfold'],
+    answerGuidance:
+      'For a broad overview of Miguel’s work outside his job, start the first sentence by naming WellStudio and describe how the demo brings together bookings, member credits, and payments. In a second sentence, briefly point to Video Digest for YouTube transcripts and digests, and to XFOLD for a team-built dashboard for a simulated industrial line. Use natural prose without project labels or colons. For this broad overview, the three projects shown in the cards are sufficient. If the visitor explicitly asks about a named project, answer that specific question.',
+
     memoryIds: ['directory-and-wellstudio-maturity', 'video-digest-personal-cli'],
     aliases: [
       'outside work',
