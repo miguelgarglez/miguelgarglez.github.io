@@ -11,6 +11,7 @@ import type {
   ProjectCard,
 } from '../deps/chat-parts.js';
 import { profileFacts } from '../knowledge/profile-facts.js';
+import { matchSuggestedPrompt } from './suggested-prompts.js';
 import { normalizeText } from './text.js';
 import type { AgentContext, Intent } from './types.js';
 
@@ -201,9 +202,9 @@ function buildSources(context: AgentContext): CvChatDataPart[] {
     : [];
 }
 
-function buildFollowups(question: string, intent: Intent): CvChatDataPart {
+function buildFollowups(question: string, candidates: string[]): CvChatDataPart {
   const asked = normalizeText(question);
-  const prompts = followupsByIntent[intent]
+  const prompts = [...new Set(candidates)]
     .filter((prompt) => normalizeText(prompt) !== asked)
     .slice(0, MAX_FOLLOWUPS);
   return { type: 'data-followups', id: 'followups', data: { prompts } };
@@ -214,13 +215,17 @@ export function buildAnswerParts(input: {
   context: AgentContext;
 }): AnswerParts {
   const { question, context } = input;
-  const richCard = richCardByIntent[context.intent]?.(context) ?? null;
+  const suggested = matchSuggestedPrompt(question);
+  const richCard = suggested?.showProjectCards === false
+    ? null
+    : richCardByIntent[context.intent]?.(context) ?? null;
+  const followups = followupsByIntent[context.intent];
   return {
     leading: buildSources(context),
     richCard,
     trailing: [
       ...(richCard ? [richCard] : []),
-      buildFollowups(question, context.intent),
+      buildFollowups(question, suggested?.followup ? [suggested.followup, ...followups] : followups),
     ],
   };
 }

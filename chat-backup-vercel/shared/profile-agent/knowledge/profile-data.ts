@@ -158,6 +158,15 @@ export const profileSections: ProfileBlock[] = [
     lang: 'en',
   },
   {
+    id: 'doc-assistant-theker',
+    title: 'Doc Assistant (THEKER technical interview exercise)',
+    content:
+      'Miguel built Doc Assistant as a local assistant for technical documents and invoices. It runs retrieval, OCR, and inference locally, cites the documents supporting each answer, and declines to answer without enough evidence. For invoices, it asks for clarification when several records match and uses code to look up records and calculate amounts. Public repository: https://github.com/miguelgarglez/doc-assistant',
+    tags: ['doc-assistant', 'technical-interview', 'local-ai', 'rag', 'ocr'],
+    type: 'example',
+    lang: 'en',
+  },
+  {
     id: 'experience-ods',
     title: 'Experience - Open Digital Services (Santander Group)',
     content:

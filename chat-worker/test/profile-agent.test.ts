@@ -438,6 +438,7 @@ describe('visible suggested-prompt retrieval', () => {
       'What has Miguel been learning recently?',
       'How does this CV chat work?',
       'What has Miguel built outside work?',
+      'What technical challenges has Miguel worked on?',
       'What kind of engineer is Miguel?',
     ];
 

@@ -2,6 +2,8 @@
 import type { Intent } from './types.js';
 import { matchesAny, normalizeText } from './text.js';
 
+const technicalChallengesPrompt = 'What technical challenges has Miguel worked on?';
+
 export type SuggestedPromptContract = {
   prompt: string;
   intent: Intent;
@@ -11,6 +13,8 @@ export type SuggestedPromptContract = {
   memoryIds?: string[];
   focusedExperience?: { company: string };
   answerGuidance?: string;
+  followup?: string;
+  showProjectCards?: false;
   /** Paraphrases (any language) that should pin the same context. */
   aliases?: string[];
 };
@@ -95,6 +99,7 @@ export const suggestedPromptContracts: SuggestedPromptContract[] = [
     answerGuidance:
       'For a broad overview of Miguel’s work outside his job, start the first sentence by naming WellStudio and describe how the demo brings together bookings, member credits, and payments. In a second sentence, briefly point to Video Digest for YouTube transcripts and digests, and to XFOLD for a team-built dashboard for a simulated industrial line. Use natural prose without project labels or colons. For this broad overview, the three projects shown in the cards are sufficient. If the visitor explicitly asks about a named project, answer that specific question.',
 
+    followup: technicalChallengesPrompt,
     memoryIds: ['directory-and-wellstudio-maturity', 'video-digest-personal-cli'],
     aliases: [
       'outside work',
@@ -114,6 +119,16 @@ export const suggestedPromptContracts: SuggestedPromptContract[] = [
       'tiempo libre',
       'por su cuenta',
     ],
+  },
+  {
+    prompt: technicalChallengesPrompt,
+    intent: 'projects',
+    factIds: ['tdots-banana-bank'],
+    blockIds: ['tdots-banana-bank', 'doc-assistant-theker'],
+    projectIds: ['banana-bank'],
+    showProjectCards: false,
+    answerGuidance:
+      'Answer with two short paragraphs, one for Banana Bank and one for Doc Assistant, even if the previous message listed other projects. Start each paragraph with the project name as a Markdown link. Use the Banana Bank article and the Doc Assistant repository. Identify Banana Bank as a solo t·Dots challenge and explain how stable transfer references and ledger checks prevent duplicate transfers after an uncertain bank response. Keep the optional operator copilot separate from those safeguards if you mention it. Identify Doc Assistant as a THEKER interview exercise and explain how it cites documentation and asks for clarification on ambiguous invoices.',
   },
   {
     prompt: 'What kind of engineer is Miguel?',

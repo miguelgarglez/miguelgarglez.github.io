@@ -62,16 +62,14 @@ export function runProfileAgent(input: {
     suggested?.blockIds,
     6
   );
+  const maxProjects = intent === 'projects' ? 3 : 2;
   const selectedProjects = mergePinned(
-    retrieveProjects({
-      question: input.question,
-      intent,
-      audience,
-      maxProjects: intent === 'projects' ? 3 : 2,
-    }),
+    suggested?.showProjectCards === false
+      ? []
+      : retrieveProjects({ question: input.question, intent, audience, maxProjects }),
     projects,
     suggested?.projectIds,
-    intent === 'projects' ? 3 : 2
+    maxProjects
   );
   const selectedMemories = mergePinned(
     retrieveMemories({

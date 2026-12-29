@@ -169,6 +169,19 @@ describe('buildAnswerParts', () => {
     assert.doesNotMatch(JSON.stringify(findPart(all, 'data-sources')), /Jember|Electric-Save|HackSpain/);
   });
 
+  it('offers a technical challenges follow-up with two linked examples', () => {
+    const overview = partsFor('What has Miguel built outside work?');
+    const [question] = findPart(overview.all, 'data-followups')?.data.prompts ?? [];
+    assert.equal(question, 'What technical challenges has Miguel worked on?');
+
+    const { context, messages, parts } = runProfileAgent({ question, inboundMessages: [] });
+    assert.deepEqual(context.selectedProjects.map((project) => project.id), ['banana-bank']);
+    assert.ok(context.selectedProfileBlocks.some((block) => block.id === 'doc-assistant-theker'));
+    assert.equal(parts.richCard, null);
+    assert.match(messages[0].content, /Start each paragraph with the project name as a Markdown link/);
+    assert.match(messages[0].content, /https:\/\/github\.com\/miguelgarglez\/doc-assistant/);
+  });
+
   it('builds the contact card from profile facts', () => {
     const { context, all } = partsFor('How can I contact Miguel?');
 
