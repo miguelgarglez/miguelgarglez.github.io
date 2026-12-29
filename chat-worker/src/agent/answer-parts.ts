@@ -82,19 +82,26 @@ const richCardByIntent: Partial<Record<Intent, RichCardBuilder>> = {
       ? { type: 'data-projects', id: 'projects', data: { items } }
       : null;
   },
-  experience: () => ({
-    type: 'data-timeline',
-    id: 'timeline',
-    data: {
-      items: roles.map((role) => ({
-        title: role.title,
-        company: role.company,
-        period: role.period,
-        summary: role.summary,
-        current: role.status === 'current role',
-      })),
-    },
-  }),
+  experience: ({ experienceCompany }) => {
+    const matchingRoles = experienceCompany
+      ? roles.filter((role) => role.company === experienceCompany)
+      : roles;
+    if (!matchingRoles.length) return null;
+
+    return {
+      type: 'data-timeline',
+      id: 'timeline',
+      data: {
+        items: matchingRoles.map((role) => ({
+          title: role.title,
+          company: role.company,
+          period: role.period,
+          summary: role.summary,
+          current: role.status === 'current role',
+        })),
+      },
+    };
+  },
   contact: () => ({
     type: 'data-contact',
     id: 'contact',

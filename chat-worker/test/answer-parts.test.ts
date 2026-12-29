@@ -140,7 +140,7 @@ describe('buildAnswerParts', () => {
   });
 
   it('builds the timeline from the visible cv-chat experience data', () => {
-    const { context, all } = partsFor('What has Miguel built at Santander?');
+    const { context, all } = partsFor('Summarize Miguel’s work experience');
 
     assert.equal(context.intent, 'experience');
     assert.deepEqual(
@@ -153,6 +153,20 @@ describe('buildAnswerParts', () => {
         current: index === 0,
       }))
     );
+  });
+
+  it('scopes the Santander answer and its timeline to Santander', () => {
+    const question = 'What has Miguel built at Santander?';
+    const { context, all } = partsFor(question);
+    const { messages } = runProfileAgent({ question, inboundMessages: [] });
+    const timeline = findPart(all, 'data-timeline');
+
+    assert.equal(context.intent, 'experience');
+    assert.deepEqual(timeline?.data.items.map((item) => item.company), [
+      'Open Digital Services (Santander Group)',
+    ]);
+    assert.match(messages[0].content, /Open with what Miguel builds now.*Product.*Kubit.*MCP server/);
+    assert.doesNotMatch(JSON.stringify(findPart(all, 'data-sources')), /Jember|Electric-Save|HackSpain/);
   });
 
   it('builds the contact card from profile facts', () => {

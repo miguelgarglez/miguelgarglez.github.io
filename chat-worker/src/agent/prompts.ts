@@ -39,7 +39,7 @@ const richCardPolicyByType: Record<RichCardPart['type'], string[]> = {
   ],
   'data-timeline': [
     'Write 2-4 plain sentences. No lists, no headings, no URLs.',
-    'The interface already shows a career timeline with every role, company, and period right below your reply, so do not walk through each role.',
+    'The interface already shows the relevant role or roles, with company and dates, right below your reply, so focus on the work itself.',
     'Highlight what matters for the question.',
   ],
   // The email and LinkedIn are the answer itself, so they stay in the text.

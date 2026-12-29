@@ -45,7 +45,7 @@ describe('profile agent context retrieval', () => {
     assert.match(currentRole.value, /business-account onboarding/i);
     assert.match(currentRole.value, /Mexico and the UK/i);
     assert.ok(experience);
-    assert.match(experience.content, /final product team/i);
+    assert.match(experience.content, /represents the frontend team in conversations with product/i);
     assert.match(experience.content, /Mexico and the UK/i);
     assert.doesNotMatch(currentRole.value, /Spain, Mexico/i);
     assert.doesNotMatch(experience.content, /3 markets/i);

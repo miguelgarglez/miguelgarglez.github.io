@@ -9,6 +9,7 @@ export type SuggestedPromptContract = {
   blockIds: string[];
   projectIds?: string[];
   memoryIds?: string[];
+  focusedExperience?: { company: string; guidance: string };
   /** Paraphrases (any language) that should pin the same context. */
   aliases?: string[];
 };
@@ -46,8 +47,13 @@ export const suggestedPromptContracts: SuggestedPromptContract[] = [
     prompt: 'What has Miguel built at Santander?',
     intent: 'experience',
     factIds: ['current-role'],
-    blockIds: ['experience-ods', 'leadership-and-ownership'],
+    blockIds: ['experience-ods'],
     memoryIds: ['santander-product-onboarding-team'],
+    focusedExperience: {
+      company: 'Open Digital Services (Santander Group)',
+      guidance:
+        'Open with what Miguel builds now: the React and TypeScript application flows for Santander business accounts in Mexico and the UK. Explain that he represents frontend with Product and helps set priorities and decide how market requirements translate into the interface. Then cover his earlier Kubit work and the unofficial MCP server in that order.',
+    },
   },
   {
     prompt: "Summarize Miguel's QA background",

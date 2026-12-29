@@ -37,6 +37,7 @@ export function runProfileAgent(input: {
   inboundMessages: ChatMessage[];
 }): ProfileAgentResult {
   const suggested = matchSuggestedPrompt(input.question);
+  const focusedExperience = suggested?.focusedExperience;
   const audience = classifyAudience(input.question);
   const intent = suggested?.intent ?? classifyIntent(input.question);
   const selectedFacts = mergePinned(
@@ -87,15 +88,25 @@ export function runProfileAgent(input: {
     audience,
     intent,
     selectedFacts,
-    selectedProfileBlocks,
-    selectedProjects,
-    selectedMemories,
+    ...(focusedExperience
+      ? {
+          experienceCompany: focusedExperience.company,
+          selectedProfileBlocks: selectedProfileBlocks.filter((block) =>
+            suggested?.blockIds.includes(block.id)
+          ),
+          selectedProjects: [],
+          selectedMemories: selectedMemories.filter((memory) =>
+            suggested?.memoryIds?.includes(memory.id)
+          ),
+        }
+      : { selectedProfileBlocks, selectedProjects, selectedMemories }),
   };
   const parts = buildAnswerParts({ question: input.question, context });
   const systemContent = [
     profileAssistantPolicy,
     buildContextText(context),
     ...(parts.richCard ? [buildRichCardPolicy(parts.richCard)] : []),
+    ...(focusedExperience ? [focusedExperience.guidance] : []),
   ].join('\n\n');
   const fallbackUserMessage: ChatMessage = {
     role: 'user',

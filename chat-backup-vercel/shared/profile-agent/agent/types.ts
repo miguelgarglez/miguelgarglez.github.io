@@ -25,6 +25,7 @@ export type Intent =
   | 'unknown';
 
 export type AgentContext = {
+  experienceCompany?: string;
   audience: Audience;
   intent: Intent;
   selectedFacts: ProfileFact[];

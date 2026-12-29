@@ -8,7 +8,7 @@ export const roles = [
     displayCompany: "Santander Group",
     division: "Open Digital Services",
     summary:
-      "I build the screens businesses use to open a Santander account in Mexico and the UK.",
+      "I build the React and TypeScript flows businesses use to apply for a Santander account in Mexico and the UK. I represent the frontend team in conversations with product, helping set priorities and decide how each market’s requirements translate into the interface.",
     previousWork:
       "Before that, I helped build and maintain Kubit, the web component library used by frontend teams across Santander.",
     achievements: [
