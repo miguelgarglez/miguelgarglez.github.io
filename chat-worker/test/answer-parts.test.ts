@@ -179,7 +179,12 @@ describe('buildAnswerParts', () => {
     assert.ok(context.selectedProfileBlocks.some((block) => block.id === 'doc-assistant-theker'));
     assert.equal(parts.richCard, null);
     assert.match(messages[0].content, /Start each paragraph with the project name as a Markdown link/);
-    assert.match(messages[0].content, /https:\/\/github\.com\/miguelgarglez\/doc-assistant/);
+    for (const slug of ['banana-bank', 'doc-assistant']) {
+      const project = directoryProjects.find((entry) => entry.slug === slug);
+      assert.ok(project);
+      const url = new URL(project.href, 'https://miguelgarglez.com');
+      assert.ok(messages[0].content.includes(`[${project.displayName}](${url})`));
+    }
   });
 
   it('builds the contact card from profile facts', () => {

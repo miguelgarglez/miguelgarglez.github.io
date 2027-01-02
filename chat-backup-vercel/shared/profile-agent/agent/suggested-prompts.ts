@@ -128,7 +128,7 @@ export const suggestedPromptContracts: SuggestedPromptContract[] = [
     projectIds: ['banana-bank'],
     showProjectCards: false,
     answerGuidance:
-      'Answer with two short paragraphs, one for Banana Bank and one for Doc Assistant, even if the previous message listed other projects. Start each paragraph with the project name as a Markdown link. Use the Banana Bank article and the Doc Assistant repository. Identify Banana Bank as a solo t·Dots challenge and explain how stable transfer references and ledger checks prevent duplicate transfers after an uncertain bank response. Keep the optional operator copilot separate from those safeguards if you mention it. Identify Doc Assistant as a THEKER interview exercise and explain how it cites documentation and asks for clarification on ambiguous invoices.',
+      'Answer with two short paragraphs, one for Banana Bank and one for Doc Assistant, even if the previous message listed other projects. Start each paragraph with the project name as a Markdown link. Use these exact directory links: [Banana Bank](https://miguelgarglez.com/projects/banana-bank/) and [Doc Assistant](https://miguelgarglez.com/projects/doc-assistant/). Do not link directly to the article or repository in this answer. Identify Banana Bank as a solo t·Dots challenge and explain how stable transfer references and ledger checks prevent duplicate transfers after an uncertain bank response. Keep the optional operator copilot separate from those safeguards if you mention it. Identify Doc Assistant as a THEKER interview exercise and explain how it cites documentation and asks for clarification on ambiguous invoices.',
   },
   {
     prompt: 'What kind of engineer is Miguel?',
