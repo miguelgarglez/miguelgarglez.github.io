@@ -163,7 +163,7 @@ export const projects: Project[] = [
     displayName: "Banana Bank",
     href: "/projects/banana-bank/",
     description:
-      "t·Dots technical challenge, October 2026: an AI banking assistant that duplicated transfers and moved money without confirmation. Fixed, then extended with an operator copilot that reconciles against the bank ledger and transfer cards inside the chat.",
+      "A retry could send the same transfer twice. I fixed that failure in an AI banking challenge and added a confirmation step before money could move.",
     sub: {
       before: "Two days, solo. ",
       label: "Read the writeup",
@@ -268,7 +268,7 @@ export const projects: Project[] = [
     displayName: "Doc Assistant",
     href: "/projects/doc-assistant/",
     description:
-      "A local assistant for technical documents and invoices, built for a THEKER interview challenge.",
+      "A local assistant built for a THEKER interview challenge. It shows the passage behind each answer and asks which invoice you mean when several match.",
     stack: ["Next.js", "TypeScript", "FastAPI", "Python", "llama.cpp"],
     status: "Technical challenge",
     year: 2026,
@@ -310,7 +310,7 @@ export const projects: Project[] = [
     href: "https://preview-wellstudio.miguelgarglez.com",
     external: true,
     description:
-      "A full-stack demo for a boutique fitness studio, with a public schedule, member bookings, and tools for staff. All data is synthetic.",
+      "A fitness studio demo with class bookings, member credits, and test payments. See what happens when two people try to book the last spot.",
     sub: "Next.js and PostgreSQL, with Supabase Auth and Stripe test payments.",
     stack: ["Next.js", "TypeScript", "Prisma", "Supabase", "Stripe"],
     status: "Portfolio demo",
