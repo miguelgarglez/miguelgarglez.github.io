@@ -11,6 +11,7 @@ const directoryLinks = [
     href: "/projects",
     label: "Projects",
     note: "Software, products, and experiments.",
+    featured: true,
   },
   {
     href: "/readings",
@@ -42,10 +43,6 @@ const socialLinks = [
     href: "https://x.com/miguel_garglez",
     label: "X",
   },
-  {
-    href: "/cv-chat",
-    label: "Professional profile",
-  },
 ];
 ---
 
@@ -74,21 +71,15 @@ const socialLinks = [
               I'm Miguel Garcia, a software engineer based in Madrid.
             </p>
             <p>
-              I care about technical quality, product clarity, and the small details
-              that make software easier to use. This directory collects projects,
-              notes, readings, and references around that way of working.
+              Here you’ll find software I’ve built, notes on how I work, and the people and readings I return to.
             </p>
-            <p>
-              If you want the professional version of the story, start with
-              <a href="/cv-chat">Professional profile</a>
-              <span class="home-copy-aside"> (CV + AI chat)</span>. Otherwise, explore the sections below.
-            </p>
+            <p><a href="/cv-chat">CV &amp; chat</a></p>
           </div>
 
           <nav class="home-link-grid" aria-label="Directory areas">
             {
               directoryLinks.map((link) => (
-                <a href={link.href} class="home-link-card">
+                <a href={link.href} class:list={["home-link-card", { "home-link-card--featured": link.featured }]}>
                   <span>{link.label}</span>
                   <small>{link.note}</small>
                 </a>
