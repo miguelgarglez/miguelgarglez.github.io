@@ -380,7 +380,7 @@ export const projects: Project[] = [
     href: "https://miguelgarglez.com/frontend-dual-layout-showcase",
     external: true,
     description:
-      "Frontend case study with two UI flows: desktop dashboard and mobile-first request form.",
+      "Compare a desktop dashboard built for scanning dense information with a mobile request form that breaks the task into steps.",
     stack: ["React", "TypeScript", "Tailwind CSS", "Vitest"],
     status: "Active",
     year: 2025,
@@ -407,7 +407,7 @@ export const projects: Project[] = [
     href: "https://github.com/kubit-ui/kubit-react-charts",
     external: true,
     description:
-      "Open-source chart components library where I actively contribute as part of my day-to-day work.",
+      "I contributed to Santander’s open-source React chart library. One change lets teams choose how numbers appear on bar chart axes.",
     stack: ["React", "TypeScript", "Charts", "Open Source"],
     status: "Active",
     year: 2025,
@@ -432,7 +432,7 @@ export const projects: Project[] = [
     displayName: "Momentum",
     href: "/projects/momentum/",
     description:
-      "Native macOS menu-bar app for tracking time on personal projects. Archived after personal use didn't stick.",
+      "A macOS menu bar app that tracks project time from the apps and sites you use. When a session matches two projects, you can pick where it belongs.",
     sub: "Source remains public as a case study. The product landing is down.",
     stack: ["Swift", "SwiftUI", "macOS"],
     status: "Archived",
