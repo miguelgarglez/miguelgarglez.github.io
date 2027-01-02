@@ -59,8 +59,10 @@ export type Project = {
   sections?: ProjectSection[];
   images?: ProjectImage[];
   showcaseUrl?: string;
+  showcaseLabel?: string;
   repositoryUrl?: string;
   liveUrl?: string;
+  liveLabel?: string;
   caseStudyUrl?: string;
   /** Optional visual theme for the project detail page. */
   theme?: "hackspain" | "bananabank" | "theker";
@@ -77,10 +79,10 @@ export const projects: Project[] = [
     description:
       "My CV with a chat for questions about my work. Try asking about Santander’s business onboarding or the decisions behind a side project.",
     sub: {
-      before: "Includes ",
-      label: "profile_chat",
-      href: "/cv-chat/#chat",
-      after: ", a grounded LLM Q&A on top of my profile data.",
+      before: "",
+      label: "Try the chat",
+      href: "/cv-chat/#agent",
+      after: "",
     },
     stack: ["Astro", "TypeScript", "GSAP", "Cloudflare Worker"],
     status: "Active",
@@ -112,6 +114,7 @@ export const projects: Project[] = [
       },
     ],
     liveUrl: "/cv-chat",
+    liveLabel: "Open CV",
     caseStudyUrl: projectDetailPath("cv-chat"),
   },
   {
@@ -351,7 +354,9 @@ export const projects: Project[] = [
     ],
     repositoryUrl: "https://github.com/miguelgarglez/wellstudio-platform/tree/preview",
     liveUrl: "https://preview-wellstudio.miguelgarglez.com",
+    liveLabel: "Studio website demo",
     showcaseUrl: "https://preview-wellstudio.miguelgarglez.com/showcase",
+    showcaseLabel: "Product walkthrough",
     images: [
       {
         src: "/projects/wellstudio-platform/public-classes.webp",

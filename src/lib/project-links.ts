@@ -36,11 +36,11 @@ export function getProjectActionLinks(project: Project): ProjectLink[] {
   };
 
   if (project.showcaseUrl) {
-    add("Product showcase", project.showcaseUrl);
+    add(project.showcaseLabel ?? "Product showcase", project.showcaseUrl);
   }
 
   if (project.liveUrl) {
-    add(liveLinkLabel(project.liveUrl), project.liveUrl);
+    add(project.liveLabel ?? liveLinkLabel(project.liveUrl), project.liveUrl);
   }
 
   if (project.repositoryUrl) {
