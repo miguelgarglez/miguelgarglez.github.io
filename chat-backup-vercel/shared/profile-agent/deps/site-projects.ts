@@ -75,7 +75,7 @@ export const projects: Project[] = [
     displayName: "cv-chat",
     href: "/cv-chat",
     description:
-      "Digital CV with professional profile, experience, and a grounded chat experience.",
+      "My CV with a chat for questions about my work. Try asking about Santander’s business onboarding or the decisions behind a side project.",
     sub: {
       before: "Includes ",
       label: "profile_chat",
@@ -121,7 +121,7 @@ export const projects: Project[] = [
     href: "https://github.com/miguelgarglez/video-digest",
     external: true,
     description:
-      "Local-first CLI and TUI for turning YouTube videos into transcripts and structured digests. npm 1.2.0 supports macOS Apple Silicon and Linux x64.",
+      "Turn a YouTube link into a transcript and a Markdown digest you can check against it. Runs on Apple Silicon Macs and Linux x64.",
     sub: "Published on npm as a small local-first tool with agent-friendly JSON contracts and an Artifact Library on disk.",
     stack: ["Bun", "TypeScript", "Python", "TUI"],
     status: "Active",
@@ -218,7 +218,7 @@ export const projects: Project[] = [
     displayName: "XFOLD",
     href: "/projects/xfold/",
     description:
-      "HackSpain '26 project for the THEKER Robotics track: a simulated industrial line that presses, folds and bags shirts, with a live control-room dashboard.",
+      "Watch a simulated line press, fold, and bag a shirt. At HackSpain, I built the control room that lets you follow each run live or replay it.",
     sub: {
       before: "Built in 36 hours with three teammates. ",
       label: "Read the writeup",
